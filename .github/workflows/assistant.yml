@@ -163,13 +163,24 @@ jobs:
           grep -q "v1 scheme (JAR signing): true" verify.txt
           grep -q "v2 scheme (APK Signature Scheme v2): true" verify.txt
           if grep -qi "CN=Android Debug" verify.txt; then echo "::error::Still signed with the debug key."; exit 1; fi
+          # the upload key's certificate fingerprint, to check both files are signed with it
+          WANT=$(keytool -list -keystore "$KS" -storetype PKCS12 -storepass:env UPLOAD_KEYSTORE_PASSWORD -alias upload \
+            | grep -o "SHA-256): [0-9A-F:]*" | cut -d' ' -f2 | tr -d ':' | tr 'A-F' 'a-f')
+          [ ${#WANT} -eq 64 ] || { echo "::error::Could not read the upload key."; exit 1; }
+          grep -q "certificate SHA-256 digest: $WANT" verify.txt || { echo "::error::The APK is not signed with the upload key."; exit 1; }
 
           cp android/app/build/outputs/bundle/release/app-release.aab MeiteiLon-Assistant.aab
           zip -q -d MeiteiLon-Assistant.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' || true
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KS" \
             -storepass:env UPLOAD_KEYSTORE_PASSWORD MeiteiLon-Assistant.aab upload
-          jarsigner -verify -strict MeiteiLon-Assistant.aab
-          keytool -printcert -jarfile MeiteiLon-Assistant.aab | grep -E "Owner|SHA256"
+          # The upload key is self-signed, as upload keys are, so jarsigner's -strict mode (which wants a
+          # certificate chain to a trusted authority) does not apply: check the signature and the key instead.
+          jarsigner -verify MeiteiLon-Assistant.aab | tee jarverify.txt
+          grep -q "^jar verified" jarverify.txt
+          if grep -qi "unsigned entries" jarverify.txt; then echo "::error::Some of the bundle is not signed."; exit 1; fi
+          GOT=$(keytool -printcert -jarfile MeiteiLon-Assistant.aab | grep -o "SHA256: [0-9A-F:]*" | head -1 | cut -d' ' -f2 | tr -d ':' | tr 'A-F' 'a-f')
+          [ "$GOT" = "$WANT" ] || { echo "::error::The bundle is not signed with the upload key."; exit 1; }
+          echo "APK and bundle signed with the upload key: $WANT"
 
       # archive: false publishes each file itself, so a phone can install the APK without unzipping
       - if: env.HAVE_UPLOAD_KEY == 'true'
