@@ -1,0 +1,70 @@
+/* Vertical (1080x1920) cut for Reels. Loaded after the base stylesheet; the timeline reads window.VERT.
+   The MeiteiLon AI lockup stays at the top for the whole video (as in the other vertical cuts); scenes sit below it,
+   and nothing important goes in the bottom 300 px, where Instagram puts its caption and buttons. */
+html, body { width: 1080px; height: 1920px; }
+#bgRed, #curtain { background: radial-gradient(1200px 1500px at 50% 40%, #C2282F 0%, #A81F26 55%, #8C181E 100%); }
+#bgPaper { background: radial-gradient(1300px 1700px at 50% 45%, #FBFAF8 0%, var(--paper) 60%, #ECE9E4 100%); }
+#bgDark { background: radial-gradient(1200px 1500px at 50% 45%, #1C1B1A 0%, #0F0E0E 100%); }
+.brand { position: absolute; left: 50%; top: 124px; width: 600px; transform: translateX(-50%); z-index: 50; visibility: hidden; }
+
+/* A: the question and the answer take turns above the phone; the phone is masked below them */
+#phone { z-index: 10; }
+#curtain { z-index: 11; visibility: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 650px, transparent 740px); mask-image: linear-gradient(to bottom, #000 0, #000 650px, transparent 740px); }
+#qL, #aR { z-index: 12; left: 60px; top: 300px; width: 960px; text-align: center; }
+#qMm { margin-top: 18px; font-size: 52px; line-height: 1.4; }
+#qEn { margin-top: 14px; font-size: 32px; }
+.aEn { margin-top: 16px; font-size: 36px; line-height: 1.3; }
+#aCredit { margin-top: 20px; font-size: 22px; }
+
+/* B: title (the lockup is already at the top) */
+#title { top: 650px; padding: 0 60px; }
+#title > img, #end > img { display: none; }
+#tName { margin-top: 0; font-size: 150px; line-height: 1; }
+#tSub { margin-top: 44px; font-size: 40px; line-height: 1.35; padding: 0 40px; }
+
+/* C: what it does, as three rows */
+#f3 { left: 70px; top: 310px; width: 940px; }
+#f3 h2 { font-size: 80px !important; }
+.col { left: 0 !important; width: 940px; padding-top: 30px; }
+#col1 { top: 170px; } #col2 { top: 500px; } #col3 { top: 830px; }
+.col .nm { margin-top: 12px; font-size: 72px; }
+.col .ds { margin-top: 14px; font-size: 32px; min-height: 0; }
+.col .chip { margin-top: 22px; font-size: 20px; }
+
+/* D: transcribe, read aloud; the phone sits under the words */
+.feat { left: 70px; top: 300px; width: 940px; }
+.feat h2 { font-size: 80px; }
+.feat p.sub { margin-top: 20px; font-size: 32px; line-height: 1.38; max-width: 940px; }
+.eyebrow { margin-bottom: 14px; }
+#offBox { left: 70px; top: 548px; width: 940px; }
+#offEn { margin-top: 14px; font-size: 30px; min-height: 0; letter-spacing: -0.015em; }
+#offCredit { left: 70px; top: 442px; width: 940px; font-size: 22px; }
+
+/* moods */
+#featM { top: 300px; }
+#moodR { left: 70px; top: 680px; width: 940px; height: 520px; }
+.moodWord b { font-size: 150px; }
+#wave { top: 280px; width: 940px; height: 218px; }
+#moodLine { left: 70px; top: 1250px; width: 940px; }
+
+/* E: key and chats use .feat as above */
+
+/* F: how it works, top to bottom */
+#how { top: 300px; }
+#how h2 { font-size: 84px; }
+#cards { left: 100px; top: 470px; width: 880px; height: 1000px; }
+.card { width: 880px; height: 270px; padding: 34px 44px 0; }
+#c1 { left: 0 !important; top: 0; } #c2 { left: 0 !important; top: 340px; } #c3 { left: 0 !important; top: 680px; }
+.card .n { margin-top: 14px; font-size: 56px; }
+.card .d { margin-top: 12px; font-size: 28px; }
+.arrow { width: 40px; height: 70px; top: 270px; left: 420px !important; }
+#ar2 { top: 610px; }
+#howNote { top: 1490px; padding: 0 100px; font-size: 24px; }
+
+/* G: end */
+#end { top: 640px; padding: 0 60px; }
+#eName { margin-top: 0; font-size: 150px; }
+#eSoon { margin-top: 44px; font-size: 40px; line-height: 1.35; padding: 0 60px; }
+#badges { margin-top: 56px; gap: 30px; }
+#badges img { height: 96px; }

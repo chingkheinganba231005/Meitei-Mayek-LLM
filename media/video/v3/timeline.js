@@ -8,6 +8,7 @@
   window.DURATION = DUR;
   const cut = x => (x > CUT_AT ? +(x - CUT).toFixed(3) : x);
   const F = window.FRAMES;
+  const V = !!window.VERT;              // the 1080x1920 cut (vertical.html)
   const at = n => F.at[n] / 1000;
 
   // ---------------------------------------------------------------- what the phone shows, and when
@@ -124,11 +125,16 @@
   }
 
   // the camera on the phone in scene A: a view puts the phone's point fy (of 906) at screen height Y, at scale s
-  const VIEW = {
+  const VIEW = V ? {                     // vertical: the phone sits below the words, and comes closer
+    all: { s: 1.3, fy: 453, Y: 1262 },
+    box: { s: 2.0, fy: 782, Y: 1400 },
+    chat: { s: 2.0, fy: 215, Y: 1060 },
+  } : {
     all: { s: 1.1, fy: 453, Y: 540 },     // the whole phone
     box: { s: 1.65, fy: 790, Y: 660 },    // close on the text box while you speak
     chat: { s: 1.65, fy: 215, Y: 520 },   // close on the conversation while the answer comes and is read out
   };
+  const CX = V ? 540 : 960;
   const mix = (a, b, p) => ({ s: lerp(a.s, b.s, p), fy: lerp(a.fy, b.fy, p), Y: lerp(a.Y, b.Y, p) });
   function cameraA(t) {
     if (t < 1.0) return VIEW.all;
@@ -163,6 +169,13 @@
     show($('#bgPaper'), paper);
     show($('#bgDark'), dark);
     show($('#black'), prog(t, 70.5, 71.5, E.inOutCubic));
+    if (V) {
+      const lit = 1 - prog(t, 70.5, 71.5, E.inOutCubic);
+      show($('#brandP'), paper * lit);
+      show($('#brandD'), dark * lit);
+      show($('#brandR'), Math.max(0, 1 - paper - dark) * lit);
+      show($('#curtain'), t < 16.9 ? Math.min(prog(t, 1.0, 1.35), 1 - prog(t, 15.25, 15.7)) : 0);   // only while the camera is close
+    }
 
     // phone
     if (t < 16.9) {
@@ -171,13 +184,15 @@
       const s = v.s * (1 + drift * 0.025);
       const enter = prog(t, 0, 0.8, E.outCubic), leave = prog(t, 16.1, 16.8, E.inOutCubic);
       const y = v.Y - (v.fy - 453) * s + (1 - enter) * 70 + leave * 160;
-      phoneAt(960, y, s * (0.96 + enter * 0.04), enter * (1 - leave));
+      phoneAt(CX, y, s * (0.96 + enter * 0.04), enter * (1 - leave));
     } else if (t > 26.2 && t < 43.6) {
       const enter = prog(t, 26.3, 27.1, E.outCubic), leave = prog(t, 42.9, 43.5, E.inOutCubic);
-      phoneAt(1340 + (1 - enter) * 160 + leave * 120, 540, 1.1, enter * (1 - leave));
+      if (V) phoneAt(540, 1290 + (1 - enter) * 220 + leave * 160, 1.35, enter * (1 - leave));
+      else phoneAt(1340 + (1 - enter) * 160 + leave * 120, 540, 1.1, enter * (1 - leave));
     } else if (t > 50.3 && t < 57.3) {
       const enter = prog(t, 50.4, 51.2, E.outCubic), leave = prog(t, 56.6, 57.2, E.inOutCubic);
-      phoneAt(1340 + (1 - enter) * 160 + leave * 60, 540, 1.1, enter * (1 - leave));
+      if (V) phoneAt(540, 1290 + (1 - enter) * 220 + leave * 160, 1.35, enter * (1 - leave));
+      else phoneAt(1340 + (1 - enter) * 160 + leave * 60, 540, 1.1, enter * (1 - leave));
     } else show($('#phone'), 0);
     if ($('#phone').style.visibility === 'visible') {
       drawScreen(t);
@@ -192,7 +207,8 @@
     }
 
     // A: captions
-    const qo = Math.min(prog(t, 1.15, 1.6), 1 - prog(t, 15.6, 16.1, E.inOutCubic));
+    // (vertical: the question and the answer share one place, so the question gives way to the answer)
+    const qo = Math.min(prog(t, 1.15, 1.6), 1 - (V ? prog(t, 6.75, 7.05, E.inOutCubic) : prog(t, 15.6, 16.1, E.inOutCubic)));
     show($('#qL'), qo, { transform: `translateY(${(1 - prog(t, 1.15, 1.8)) * 16}px)` });
     revealWords(qWords, prog(t, 1.65, 3.75, E.linear));
     show($('#qEn'), prog(t, 3.5, 4.1));
@@ -227,7 +243,9 @@
     const offEn = $('#offEn');
     if (!readAloud) { offEn.textContent = OFF_T; css(offEn, { opacity: Math.min(prog(t, 32.75, 33.25), 1 - prog(t, 33.9, 34.2)) }); }
     else { offEn.textContent = OFF_R; css(offEn, { opacity: prog(t, HAPPY_T, HAPPY_T + 0.5) }); }
-    show($('#offCredit'), Math.min(prog(t, 32.9, 33.4), 1 - prog(t, 33.9, 34.25)));
+    const credit = Math.min(prog(t, 32.9, 33.4), 1 - prog(t, 33.9, 34.25));
+    show($('#offCredit'), credit);
+    if (V) css($('#featT .sub'), { opacity: 1 - prog(t, 32.6, 32.9) });   // the credit takes the line's place
 
     // moods
     const mIn = prog(t, 43.6, 44.3, E.outCubic), mOut = prog(t, 50.0, 50.4, E.inOutCubic);

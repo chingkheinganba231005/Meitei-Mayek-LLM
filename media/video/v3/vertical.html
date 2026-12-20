@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- MeiteiLon Assistant launch trailer (1920x1080). Every phone screen is a capture of the app itself;
+     render with: node media/video/render.cjs media/video/v3/index.html out.mp4 --audio soundtrack.wav -->
+<style>
+@font-face { font-family: "Mayek"; src: url("../../fonts/NotoSansMeeteiMayek.ttf"); }
+:root { --red: #B4232A; --ink: #16120F; --muted: #67625D; --paper: #F4F2EF; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased; color: #fff; }
+.mm { font-family: "Mayek", "Inter", sans-serif; }
+.disp { font-family: "Inter Display", "Inter", sans-serif; }
+.layer { position: absolute; inset: 0; }
+#bgRed { background: radial-gradient(1400px 900px at 50% 42%, #C2282F 0%, #A81F26 55%, #8C181E 100%); }
+#bgPaper { background: radial-gradient(1600px 1000px at 62% 50%, #FBFAF8 0%, var(--paper) 60%, #ECE9E4 100%); }
+#bgDark { background: radial-gradient(1400px 900px at 50% 45%, #1C1B1A 0%, #0F0E0E 100%); }
+#black { background: #000; }
+.abs { position: absolute; visibility: hidden; }
+
+/* ---- the phone */
+#phone { position: absolute; left: 0; top: 0; width: 412px; height: 906px; transform-origin: 50% 50%; visibility: hidden; }
+#body { position: absolute; inset: 0; border-radius: 60px; background: #0D0D0F;
+  box-shadow: 0 0 0 1.5px #2A2A2E inset, 0 60px 120px rgba(40, 6, 8, .35), 0 18px 40px rgba(0, 0, 0, .25); }
+#screen { position: absolute; left: 11px; top: 11px; width: 390px; height: 884px; border-radius: 49px; overflow: hidden; background: #fff; }
+#cv { position: absolute; left: 0; top: 0; width: 390px; height: 884px; }
+#status { position: absolute; left: 0; top: 0; width: 390px; height: 40px; display: flex; align-items: center; padding: 6px 30px 0 34px;
+  font-weight: 600; font-size: 15px; color: #000; letter-spacing: -0.01em; }
+#status .r { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+#hole { position: absolute; left: 189px; top: 12px; width: 13px; height: 13px; border-radius: 50%; background: #0D0D0F; }
+.tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(30, 30, 30, .22);
+  border: 2px solid rgba(255, 255, 255, .85); visibility: hidden; }
+
+/* ---- scene A: the conversation */
+.label { font-size: 17px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
+#qL { left: 90px; top: 360px; width: 500px; }
+#qMm { margin-top: 22px; font-size: 48px; line-height: 1.45; color: #fff; }
+#qEn { margin-top: 18px; font-size: 30px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+#aR { left: 1330px; top: 330px; width: 500px; }
+.aEn { margin-top: 22px; font-size: 34px; line-height: 1.32; font-weight: 500; letter-spacing: -0.01em; color: #fff; }
+#aCredit { margin-top: 34px; font-size: 21px; line-height: 1.45; color: rgba(255, 255, 255, .7); }
+.w { display: inline-block; }
+
+/* ---- scene B: title */
+#title { left: 0; right: 0; top: 330px; text-align: center; }
+#title img { height: 64px; }
+#tName { margin-top: 46px; font-size: 132px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+#tSub { margin-top: 34px; font-size: 40px; color: rgba(255, 255, 255, .86); letter-spacing: -0.01em; }
+
+/* ---- scenes C, D, E: features on paper */
+.feat { left: 170px; top: 210px; width: 820px; color: var(--ink); }
+.feat h2 { font-family: "Inter Display", "Inter"; font-size: 88px; line-height: 1.02; letter-spacing: -0.04em; font-weight: 700; }
+.feat p.sub { margin-top: 26px; font-size: 31px; line-height: 1.42; color: var(--muted); max-width: 720px; }
+.chip { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--red); border: 2px solid rgba(180, 35, 42, .35); border-radius: 999px; padding: 8px 18px 8px 16px; }
+.eyebrow { font-size: 22px; font-weight: 600; letter-spacing: .16em; color: var(--red); margin-bottom: 20px; }
+#f3 { left: 170px; top: 250px; width: 1580px; color: var(--ink); }
+.col { position: absolute; top: 230px; width: 470px; border-top: 2px solid rgba(22, 18, 15, .12); padding-top: 34px; }
+.col .num { font-size: 22px; font-weight: 600; letter-spacing: .16em; color: var(--red); }
+.col .nm { margin-top: 16px; font-family: "Inter Display", "Inter"; font-size: 68px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.col .ds { margin-top: 18px; font-size: 29px; line-height: 1.42; color: var(--muted); min-height: 124px; }
+.col .chip { margin-top: 26px; }
+.chip.grey { color: var(--muted); border-color: rgba(22, 18, 15, .2); }
+#offBox { left: 170px; top: 640px; width: 760px; color: var(--ink); }
+#offEn { margin-top: 30px; font-size: 36px; line-height: 1.32; font-weight: 500; letter-spacing: -0.01em; min-height: 96px; }
+#offCredit { position: absolute; left: 170px; top: 950px; width: 880px; font-size: 20px; line-height: 1.45; color: #77726C; }
+#plane { display: inline-flex; align-items: center; gap: 10px; margin-right: 14px; font-size: 18px; font-weight: 600; color: var(--muted);
+  background: #fff; border-radius: 999px; padding: 9px 18px 9px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); vertical-align: middle; }
+#offBox .chip { vertical-align: middle; }
+#moodLine { left: 170px; top: 650px; width: 760px; color: var(--ink); }
+#moodLine .mm { display: block; font-size: 40px; line-height: 1.4; }
+#moodLine .en { display: block; margin-top: 10px; font-size: 28px; color: var(--muted); }
+#moodR { left: 1010px; top: 300px; width: 820px; height: 520px; }
+.moodWord { position: absolute; left: 0; top: 0; color: var(--red); white-space: nowrap; visibility: hidden; }
+.moodWord small { display: block; font-size: 21px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.moodWord b { display: block; margin-top: 14px; font-family: "Inter Display", "Inter"; font-weight: 700; font-size: 136px; letter-spacing: -0.05em; line-height: 1; }
+#wave { position: absolute; left: 0; top: 270px; width: 820px; height: 190px; }
+
+/* ---- scene F: how it works */
+#how { left: 0; right: 0; top: 170px; text-align: center; }
+#how h2 { font-family: "Inter Display", "Inter"; font-size: 76px; letter-spacing: -0.04em; font-weight: 700; }
+#cards { position: absolute; left: 190px; top: 390px; width: 1540px; height: 320px; }
+.card { position: absolute; top: 0; width: 440px; height: 300px; border-radius: 28px; padding: 40px 40px 0; text-align: left; }
+.card.ours { background: rgba(180, 35, 42, .16); border: 2px solid rgba(214, 62, 70, .55); }
+.card.theirs { background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .18); }
+.card .k { font-size: 20px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.card .n { margin-top: 22px; font-family: "Inter Display", "Inter"; font-size: 54px; font-weight: 700; letter-spacing: -0.03em; }
+.card .d { margin-top: 18px; font-size: 25px; line-height: 1.4; color: rgba(255, 255, 255, .78); }
+.arrow { position: absolute; top: 130px; width: 110px; height: 40px; }
+#howNote { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 22px; line-height: 1.5; color: rgba(255, 255, 255, .55); }
+
+/* ---- scene G: end */
+#end { left: 0; right: 0; top: 340px; text-align: center; }
+#end img { height: 64px; }
+#eName { margin-top: 46px; font-size: 120px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+#eSoon { margin-top: 36px; font-size: 42px; color: rgba(255, 255, 255, .9); letter-spacing: -0.01em; }
+#badges { margin-top: 48px; display: flex; justify-content: center; align-items: center; gap: 26px; }
+#badges img { height: 76px; display: block; }
+</style>
+<link rel="stylesheet" href="vertical.css">
+</head>
+<body>
+<div class="layer" id="bgRed"></div>
+<div class="layer" id="bgPaper"></div>
+<div class="layer" id="bgDark"></div>
+<img class="brand" id="brandR" src="../../brand/meiteilon-logo-on-red.svg" alt="MeiteiLon AI">
+<img class="brand" id="brandP" src="../../brand/meiteilon-logo.svg" alt="">
+<img class="brand" id="brandD" src="../../brand/meiteilon-logo-dark.svg" alt="">
+
+<!-- A: the conversation -->
+<div class="abs" id="qL">
+  <div class="label" id="qLabel">You ask</div>
+  <div class="mm" id="qMm">ꯊꯥ ꯈꯨꯗꯤꯡꯒꯤ ꯀꯔꯝꯅ ꯁꯦꯜ ꯇꯨꯡꯁꯤꯟꯕ ꯉꯝꯒꯅꯤ</div>
+  <div id="qEn">“How can I save money every month?”</div>
+</div>
+<div class="abs" id="aR">
+  <div class="label" id="aLabel">The answer</div>
+  <div class="aEn" id="a1">You can save money by putting aside a few rupees every month.</div>
+  <div class="aEn" id="a2">Start a recurring deposit, or start keeping some money at home.</div>
+  <div id="aCredit">Written by Gemini. Read out by MeiteiLon’s voice, on the phone.</div>
+</div>
+
+<!-- B: title -->
+<div class="abs" id="title">
+  <img src="../../brand/meiteilon-logo-on-red.svg" alt="">
+  <div class="disp" id="tName">MeiteiLon Assistant</div>
+  <div id="tSub">Talk to it in Manipuri. It talks back in Manipuri.</div>
+</div>
+
+<!-- C: what it does -->
+<div class="abs" id="f3">
+  <h2 class="disp" style="font-size:88px;line-height:1.02;letter-spacing:-0.04em;font-weight:700">Three things it does.</h2>
+  <div class="col" id="col1" style="left:0"><div class="num">01</div><div class="nm">Ask</div>
+    <div class="ds">Ask anything out loud, or type it. You hear the answer in Manipuri.</div><span class="chip grey">Needs internet</span></div>
+  <div class="col" id="col2" style="left:555px"><div class="num">02</div><div class="nm">Transcribe</div>
+    <div class="ds">Speak, and it writes your words down in Meitei Mayek.</div><span class="chip">Works offline</span></div>
+  <div class="col" id="col3" style="left:1110px"><div class="num">03</div><div class="nm">Read Aloud</div>
+    <div class="ds">Type Meitei Mayek, and it reads it out to you.</div><span class="chip">Works offline</span></div>
+</div>
+
+<!-- D: transcribe, then read aloud -->
+<div class="abs feat" id="featT">
+  <div class="eyebrow">02</div>
+  <h2>Transcribe.</h2>
+  <p class="sub">Speak, and it writes down what you said in Meitei Mayek. No internet needed.</p>
+</div>
+<div class="abs feat" id="featR">
+  <div class="eyebrow">03</div>
+  <h2>Read Aloud.</h2>
+  <p class="sub">Type or paste Meitei Mayek, and it reads it out loud. This works offline too.</p>
+</div>
+<div class="abs" id="offBox">
+  <div><span id="plane">
+    <svg width="20" height="20" viewBox="0 -960 960 960"><path fill="#67625D" d="M354-80v-60l86-60v-208L80-298v-82l360-210v-236q0-17 11.5-28.5T480-866q17 0 28.5 11.5T520-826v236l360 210v82L520-408v208l86 60v60l-126-36-126 36Z"/></svg>Airplane mode</span><span class="chip" id="chipR" style="display:none">Female voice · Happy</span></div>
+  <div id="offEn"></div>
+</div>
+<div class="abs" id="offCredit">Recording: a speaker from IndicVoices (AI4Bharat, CC BY 4.0) whose voice the recogniser never heard in training.</div>
+
+<!-- moods -->
+<div class="abs feat" id="featM">
+  <h2>Eight moods,<br>two voices.</h2>
+  <p class="sub">Choose how the voice sounds. Here are two of them, reading the same line.</p>
+</div>
+<div class="abs" id="moodLine"><span class="mm">ꯑꯩꯒꯤ ꯃꯃꯥꯅ ꯆꯥꯛ ꯊꯣꯡꯂꯤ꯫</span><span class="en">“My mother is cooking rice.”</span></div>
+<div class="abs" id="moodR">
+  <div class="moodWord" id="mw0"><small>Female voice</small><b>Happy</b></div>
+  <div class="moodWord" id="mw1"><small>Male voice</small><b>Storyteller</b></div>
+  <canvas id="wave" width="1640" height="380"></canvas>
+</div>
+
+<!-- E: free key, chats -->
+<div class="abs feat" id="featE1">
+  <h2>Free to use.</h2>
+  <p class="sub">Answers need a free Gemini key from Google. The app shows you how to get one, step by step. It takes about two minutes.</p>
+</div>
+<div class="abs feat" id="featE2">
+  <h2>Your chats<br>are kept.</h2>
+  <p class="sub">Open an old conversation whenever you like. Chats are saved only on your phone.</p>
+</div>
+
+<!-- the phone -->
+<div id="phone">
+  <div id="body"></div>
+  <div id="screen">
+    <canvas id="cv" width="780" height="1768"></canvas>
+    <div id="status"><span>5:15</span><span class="r" id="sIcons"></span></div>
+    <div id="hole"></div>
+    <div class="tap" id="tap"></div>
+  </div>
+</div>
+
+<div class="layer" id="curtain"></div>
+
+<!-- F: how it works -->
+<div class="abs" id="how"><h2>How it works</h2></div>
+<div class="abs" id="cards">
+  <div class="card ours" id="c1" style="left:0"><div class="k">Listens</div><div class="n">MeiteiLon STT</div>
+    <div class="d">Our speech recogniser. Runs on your phone.</div></div>
+  <div class="card theirs" id="c2" style="left:550px"><div class="k">Answers</div><div class="n">Google Gemini</div>
+    <div class="d">Through the Gemini API, with your own free key.</div></div>
+  <div class="card ours" id="c3" style="left:1100px"><div class="k">Speaks</div><div class="n">MeiteiLon TTS</div>
+    <div class="d">Our voice, in eight moods. Runs on your phone.</div></div>
+  <svg class="arrow" id="ar1" viewBox="0 0 40 70"><path d="M20 8v52m-12-13 12 13 12-13" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="arrow" id="ar2" viewBox="0 0 40 70"><path d="M20 8v52m-12-13 12 13 12-13" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="abs" id="howNote">Gemini is a Google product. MeiteiLon Assistant is an independent app and is not made by Google.</div>
+
+<!-- G: end -->
+<div class="abs" id="end">
+  <img src="../../brand/meiteilon-logo-on-red.svg" alt="">
+  <div class="disp" id="eName">MeiteiLon Assistant</div>
+  <div id="eSoon">Coming soon on Google Play<br>and the App Store.</div>
+  <div id="badges"><img src="badges/google-play.png" alt="Google Play"><img src="badges/app-store.svg" alt="App Store"></div>
+</div>
+
+<div class="layer" id="black"></div>
+
+<script>window.VERT = true;</script>
+<script src="../engine.js"></script>
+<script src="frames.js"></script>
+<script src="env.js"></script>
+<script src="timeline.js"></script>
+</body>
+</html>
