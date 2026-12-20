@@ -17,6 +17,7 @@ const [W, H] = opt("--size", "1920x1080").split("x").map(Number);
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: scale });
   await page.goto(pathToFileURL(resolve(page_)).href);
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.READY || null);   // pages that load images first
   await page.waitForTimeout(500);
   const duration = await page.evaluate(() => window.DURATION);
   const t0 = Number(opt("--from", 0)), t1 = Number(opt("--to", duration));
