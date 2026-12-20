@@ -7,11 +7,13 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cancelled } from '../mouth';
 import { ears, mouth, play, stopPlaying } from '../native';
+import { moodName } from '../moods';
 import { setPrefs, usePrefs } from '../prefs';
 import { sentences, speechPieces } from '../text';
 import { Download, type Progress } from '../ui/Download';
 import { Icon } from '../ui/icons';
-import { Button, LargeTitle, NavBar, NavIcon, Section, Segmented } from '../ui/kit';
+import { Button, LargeTitle, NavBar, NavIcon, NavText, Row, Section, Segmented, Sheet } from '../ui/kit';
+import { MoodPicker } from '../ui/Mood';
 import { C, F, FONT } from '../ui/theme';
 import { useTyping } from '../ui/Typing';
 
@@ -23,6 +25,7 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
   const typing = useTyping(onPad);
   const [phase, setPhase] = useState<'idle' | 'working' | 'speaking'>('idle');
   const [error, setError] = useState('');
+  const [moods, setMoods] = useState(false);
   const run = useRef(0);                              // bumped to cancel what is being read
   const top = useSafeAreaInsets().top;
 
@@ -52,7 +55,7 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
       if (mine !== run.current) return;
       const plays: Promise<void>[] = [];
       for (const piece of sentences(t).flatMap(x => speechPieces(x))) {
-        const wav = await mouth.speak(piece, prefs.voice);  // the next piece is made while this one plays
+        const wav = await mouth.speak(piece, prefs.voice, prefs.mood);  // the next piece is made while this one plays
         if (mine !== run.current) return;
         setPhase('speaking');
         plays.push(play(wav));
@@ -95,6 +98,7 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
               <View style={{ padding: 12 }}>
                 <Segmented options={[['F', 'Female'], ['M', 'Male']]} value={prefs.voice} onChange={v => setPrefs({ voice: v })} />
               </View>
+              <Row title="Mood" value={moodName(prefs.mood)} onPress={() => { stop(); typing.close(); setMoods(true); }} chevron />
             </Section>
             <View style={{ paddingHorizontal: 16 }}>
               <Button title={phase === 'working' ? 'Getting Ready…' : busy ? 'Stop' : 'Read Aloud'} icon={busy ? 'stop' : 'speaker'}
@@ -105,6 +109,9 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
         )}
       </ScrollView>
       {typing.keypad}
+      <Sheet open={moods} onClose={() => setMoods(false)}>
+        <MoodPicker haveSpeech={haveSpeech} right={<NavText title="Done" bold onPress={() => setMoods(false)} />} />
+      </Sheet>
     </View>
   );
 }

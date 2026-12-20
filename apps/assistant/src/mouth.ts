@@ -2,6 +2,7 @@
 // JavaScript engine as the web app. 16 decoder steps (the web app's CPU setting): about twice as fast as 32.
 
 import { MeiteiLonEngine, wavBytes } from './core/engine.js';
+import type { Mood } from './moods';
 import type { Ort } from './ort';
 
 // Where the files are: meta.json's text, and each graph as a path native code opens.
@@ -48,14 +49,14 @@ export class Mouth {
     this.generation++;
   }
 
-  // Meitei Mayek text -> 16-bit WAV bytes (24 kHz).
+  // Meitei Mayek text -> 16-bit WAV bytes (24 kHz), in the voice and mood asked.
   // One sentence at a time, in the order asked.
-  speak(text: string, voice: 'F' | 'M' = 'F'): Promise<Uint8Array> {
+  speak(text: string, voice: 'F' | 'M' = 'F', mood: Mood = 'NEWS'): Promise<Uint8Array> {
     const mine = this.generation;
     const job = this.chain.then(async () => {
       if (mine !== this.generation) throw new Cancelled();
       await this.load();
-      const out = await this.engine!.synthesize(text, { speaker: voice, style: 'NEWS', nSteps: STEPS } as any);
+      const out = await this.engine!.synthesize(text, { speaker: voice, style: mood, nSteps: STEPS } as any);
       return wavBytes(out.samples, out.sampleRate) as Uint8Array;
     });
     this.chain = job.catch(() => undefined);

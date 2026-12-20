@@ -9,12 +9,14 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ask as askGemini, type Message, type Model } from '../gemini';
+import { getChat, newChatId, saveChat, type Chat, type SavedTurn } from '../chats';
+import { ask as askGemini, MODELS, type Message, type Model } from '../gemini';
 import { useKey } from '../key';
 import { Cancelled } from '../mouth';
 import { askMicrophone, ears, mouth, play, startRecording, stopPlaying, stopRecording } from '../native';
 import { usePrefs } from '../prefs';
 import { asQuestion, dropListMarker, sentences, speechPieces } from '../text';
+import { Chats } from '../ui/Chats';
 import { Download, type Progress } from '../ui/Download';
 import { Icon, type IconName } from '../ui/icons';
 import { FadeIn, LargeTitle, NavBar, NavIcon, Row, Section } from '../ui/kit';
@@ -50,6 +52,10 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
   const [reporting, setReporting] = useState<(Reported & { id: number }) | null>(null);
   const [copied, setCopied] = useState(0);
   const [reading, setReading] = useState(0);              // the answer being read out
+  const [chatsOpen, setChatsOpen] = useState(false);
+  const [chatId, setChatId] = useState<string | null>(null);   // the saved chat on screen; null until its first answer
+  const chatRef = useRef<string | null>(null);
+  const savedAs = useRef('');                             // what was last saved, so nothing is rewritten needlessly
   const phaseRef = useRef<Phase>('idle');
   const run = useRef(0);                                  // bumped to cancel whatever is under way
   const abort = useRef<AbortController | null>(null);
@@ -99,6 +105,28 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
     mouth.unload().catch(() => {});
   }, []);
 
+  // Saves the conversation on this phone after each answer: each question with its finished answer.
+  useEffect(() => {
+    if (turns.some(t => t.typing)) return;
+    const kept: SavedTurn[] = [];
+    turns.forEach((t, i) => {
+      const next = turns[i + 1];
+      if (t.role === 'user' && next?.role === 'bot' && next.question && !next.error) {
+        kept.push({ role: 'user', text: t.text, spoken: t.spoken || undefined },
+          { role: 'bot', text: next.text, question: next.question, model: next.model });
+      }
+    });
+    if (!kept.length) return;
+    const text = JSON.stringify(kept);
+    if (text === savedAs.current) return;
+    const id = chatRef.current ?? newChatId();
+    const before = getChat(id);
+    const grew = !before || before.turns.length !== kept.length;
+    saveChat({ id, title: kept[0].text.slice(0, 200), updated: grew ? Date.now() : before!.updated, turns: kept, history: [...history.current] });
+    savedAs.current = text;
+    if (chatRef.current !== id) { chatRef.current = id; setChatId(id); }
+  }, [turns]);
+
   useEffect(() => {
     if (active) return;
     typing.close();
@@ -122,11 +150,34 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
   }
 
   function newConversation() {
+    cancelRecording();                                     // before stopAll, which marks the screen idle
     stopAll();
-    if (phaseRef.current === 'recording') stopRecording().catch(() => {});
     history.current = [];
+    chatRef.current = null; setChatId(null); savedAs.current = '';
     setTurns([]); setNote('');
     typing.setText('');
+  }
+
+  function openChat(c: Chat) {
+    setChatsOpen(false);
+    if (c.id === chatRef.current) return;
+    cancelRecording();
+    stopAll();
+    typing.close();
+    const known = (m: unknown): Model | undefined => (MODELS as readonly unknown[]).includes(m) ? m as Model : undefined;
+    history.current = c.history.map(m => ({ ...m, model: known(m.model) }));
+    const restored: Turn[] = c.turns.map(t => ({
+      id: nextId++, role: t.role, text: t.text, spoken: t.spoken,
+      question: t.role === 'bot' ? t.question : undefined, model: t.role === 'bot' ? known(t.model) : undefined,
+    }));
+    savedAs.current = JSON.stringify(c.turns);
+    chatRef.current = c.id; setChatId(c.id);
+    follow.current = true;
+    setTurns(restored); setNote('');
+  }
+
+  function chatDeleted(all: boolean, id?: string) {
+    if (all || id === chatRef.current) newConversation();
   }
 
   // Reads sentences out in order, each as soon as it is made; resolves when all have played.
@@ -137,7 +188,7 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
       const text = dropListMarker(sentence);
       if (!text) return;
       for (const piece of speechPieces(text)) {
-        plays.push(free.then(() => mouth.speak(piece, prefs.voice)).then(wav => {
+        plays.push(free.then(() => mouth.speak(piece, prefs.voice, prefs.mood)).then(wav => {
           if (mine !== run.current || muted.current) return;
           setPhase('speaking');
           return play(wav);
@@ -308,9 +359,12 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
   return (
     <View style={{ flex: 1, paddingTop: top, backgroundColor: empty ? C.grouped : C.bg }}>
       <NavBar line={!empty}
-        left={empty ? undefined : <NavIcon name="edit" label="New conversation" onPress={newConversation} />}
+        left={<NavIcon name="history" label="Chats" onPress={() => { typing.close(); setChatsOpen(true); }} />}
         title={empty ? undefined : 'MeiteiLon'}
-        right={<NavIcon name="settings" label="Settings" onPress={onSettings} />} />
+        right={<>
+          {!empty && <NavIcon name="edit" label="New chat" onPress={newConversation} />}
+          <NavIcon name="settings" label="Settings" onPress={onSettings} />
+        </>} />
 
       <ScrollView ref={scroll} style={{ flex: 1 }} keyboardShouldPersistTaps="handled"
         contentContainerStyle={empty ? { paddingBottom: 20 } : s.thread}
@@ -403,6 +457,7 @@ export function Ask({ active, haveSpeech, progress, dlError, onDownload, onSetti
       </View>
       {typing.keypad}
 
+      <Chats open={chatsOpen} onClose={() => setChatsOpen(false)} onOpen={openChat} openId={chatId} onDeleted={chatDeleted} />
       <Report item={reporting} onClose={() => setReporting(null)}
         onSent={() => { if (reporting) update(reporting.id, { reported: true }); setReporting(null); }} />
     </View>

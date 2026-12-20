@@ -5,8 +5,10 @@ import { Alert, Linking, ScrollView, Switch, Text, View } from 'react-native';
 import { maskKey, removeKey, useKey } from '../key';
 import { gigabytes, packBytes } from '../models';
 import { lastExit } from '../native';
+import { moodName } from '../moods';
 import { setPrefs, usePrefs } from '../prefs';
 import { LargeTitle, NavBar, NavText, Row, Section, Segmented, Sheet } from './kit';
+import { MoodPicker } from './Mood';
 import { KeySetup, PRIVACY_URL } from './Onboarding';
 import { C, F } from './theme';
 
@@ -19,7 +21,7 @@ export function Settings({ open, onClose, haveSpeech, downloading, onDownload, o
 }) {
   const prefs = usePrefs();
   const key = useKey();
-  const [page, setPage] = useState<'main' | 'key'>('main');
+  const [page, setPage] = useState<'main' | 'key' | 'mood'>('main');
   useLayoutEffect(() => { if (open) setPage(startOnKey ? 'key' : 'main'); }, [open, startOnKey]);
   const exitLine = open ? lastExit(false) : '';
 
@@ -38,8 +40,11 @@ export function Settings({ open, onClose, haveSpeech, downloading, onDownload, o
   }
 
   return (
-    <Sheet open={open} onClose={() => (page === 'key' && !startOnKey ? setPage('main') : onClose())}>
-      {page === 'key' ? (
+    <Sheet open={open} onClose={() => ((page === 'key' && !startOnKey) || page === 'mood' ? setPage('main') : onClose())}>
+      {page === 'mood' ? (
+        <MoodPicker haveSpeech={haveSpeech} left={<NavText title="Settings" onPress={() => setPage('main')} />}
+          right={<NavText title="Done" bold onPress={onClose} />} />
+      ) : page === 'key' ? (
         <KeySetup onDone={startOnKey ? onClose : () => setPage('main')}
           onBack={startOnKey ? onClose : () => setPage('main')} backLabel={startOnKey ? 'Cancel' : 'Settings'} />
       ) : (
@@ -63,6 +68,7 @@ export function Settings({ open, onClose, haveSpeech, downloading, onDownload, o
                   <Segmented options={[['F', 'Female'], ['M', 'Male']]} value={prefs.voice} onChange={v => setPrefs({ voice: v })} />
                 </View>
               } />
+              <Row title="Mood" value={moodName(prefs.mood)} onPress={() => setPage('mood')} chevron />
             </Section>
 
             <Section header="Speech on this phone" footer="Speech recognition and the voice run on this phone, so they work without internet. Recordings are never sent anywhere.">

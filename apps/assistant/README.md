@@ -9,6 +9,8 @@ Google Gemini, with each person's own free Gemini key. Speech recognition and th
 | Key | Each person gets a free Gemini key from Google AI Studio; the app walks them through it in five steps. The key is kept in the phone's secure storage (Android Keystore), never backed up, and sent only to Google, in a request header |
 | Speech recogniser | MeiteiLon STT, int8 ONNX, on the phone, with the character language model decoder |
 | Voice | MeiteiLon TTS, four ONNX graphs, on the phone. Answers are read out sentence by sentence as they arrive |
+| Moods | Female or male voice in eight moods from the styles MeiteiLon TTS was trained on: Clear, Relaxed, Storyteller, Happy, Sad, Surprised, Angry and Scared |
+| Chats | Conversations are saved in the app's own storage on the phone (the newest 100, never backed up) and can be opened again or deleted from Chats |
 | Also | Transcribe (speech to text) and Read Aloud (text to speech) work without internet |
 | Keyboard | The app's Meitei Mayek keyboard by default, Manipuri typed in English letters one tap away, or the phone's own keyboard |
 | Reports | **Report** under each answer sends the question, the answer and an optional note to the MeiteiLon feedback form, only when you tap Send ([deploy/feedback](../../deploy/feedback)). Gemini answers are never used for training |

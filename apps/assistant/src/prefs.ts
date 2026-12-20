@@ -2,15 +2,17 @@
 
 import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
+import { DEFAULT_MOOD, isMood, type Mood } from './moods';
 
 export type Prefs = {
   agreed: boolean;          // read the note on what is sent to Google, and agreed
   voice: 'F' | 'M';
+  mood: Mood;               // how the voice speaks: clear, relaxed, happy, sad…
   aloud: boolean;           // answers are read out
   phoneKeyboard: boolean;   // type with the phone's own keyboard instead of the app's Meitei Mayek one
 };
 
-const DEFAULTS: Prefs = { agreed: false, voice: 'F', aloud: true, phoneKeyboard: false };
+const DEFAULTS: Prefs = { agreed: false, voice: 'F', mood: DEFAULT_MOOD, aloud: true, phoneKeyboard: false };
 const file = () => new File(Paths.document, 'assistant-prefs.json');
 
 function read(): Prefs {
@@ -21,6 +23,7 @@ function read(): Prefs {
     return {
       agreed: v.agreed === true,
       voice: v.voice === 'M' ? 'M' : 'F',
+      mood: isMood(v.mood) ? v.mood : DEFAULT_MOOD,
       aloud: v.aloud !== false,
       phoneKeyboard: v.phoneKeyboard === true,
     };

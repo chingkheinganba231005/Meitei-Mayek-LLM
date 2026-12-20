@@ -63,15 +63,15 @@ export function Section({ header, footer, children, style }: { header?: string; 
   );
 }
 
-export function Row({ title, sub, value, mayek, icon, onPress, chevron, right, danger, disabled, a11y }: {
-  title: string; sub?: string; value?: string; mayek?: boolean; icon?: IconName; onPress?: () => void; chevron?: boolean;
-  right?: ReactNode; danger?: boolean; disabled?: boolean; a11y?: string;
+export function Row({ title, sub, value, mayek, icon, onPress, onLongPress, chevron, right, danger, disabled, a11y, lines }: {
+  title: string; sub?: string; value?: string; mayek?: boolean; icon?: IconName; onPress?: () => void; onLongPress?: () => void;
+  chevron?: boolean; right?: ReactNode; danger?: boolean; disabled?: boolean; a11y?: string; lines?: number;
 }) {
   const body = (
     <>
       {!!icon && <View style={s.rowIcon}><Icon name={icon} size={22} color={C.tint} /></View>}
       <View style={{ flex: 1 }}>
-        <Text style={[s.rowTitle, mayek && s.rowMayek, danger && { color: C.tint }, disabled && { color: C.faint }]}>{title}</Text>
+        <Text style={[s.rowTitle, mayek && s.rowMayek, danger && { color: C.tint }, disabled && { color: C.faint }]} numberOfLines={lines}>{title}</Text>
         {!!sub && <Text style={s.rowSub}>{sub}</Text>}
       </View>
       {!!value && <Text style={s.rowValue} numberOfLines={1}>{value}</Text>}
@@ -81,7 +81,9 @@ export function Row({ title, sub, value, mayek, icon, onPress, chevron, right, d
   );
   if (!onPress) return <View style={s.row}>{body}</View>;
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y || title}
+    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={400} disabled={disabled} accessibilityRole="button"
+      accessibilityLabel={a11y || title} accessibilityActions={onLongPress ? [{ name: 'longpress', label: 'Delete' }] : undefined}
+      onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'longpress') onLongPress?.(); }}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: C.pressed }]}>
       {body}
     </Pressable>
