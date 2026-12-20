@@ -7,9 +7,11 @@
 VOICE_DIR holds the spoken lines, used as they are, only levelled:
   question.wav     the question, recorded by a person on a phone
   ans_1_1.wav      the two sentences of Gemini's answer, made by MeiteiLon TTS exactly as the app makes them
+                   (male voice, Happy mood)
   ans_2_1.wav
-  mood_*.wav       the mood samples (MeiteiLon TTS)
   transcribe.wav   the Transcribe demo: an IndicVoices recording (CC BY 4.0) by a speaker held out of STT training
+  read_happy.wav   the Read Aloud demo: the typed line, female voice, Happy mood (MeiteiLon TTS)
+  mood_*.wav       the two mood samples (MeiteiLon TTS): female voice, Surprise style, and male voice, Storyteller
 The music is ducked under every line.
 """
 from __future__ import annotations
@@ -24,8 +26,8 @@ from scipy.signal import butter, resample_poly, sosfilt
 SR = 48000
 LINES = {  # cue name -> file in VOICE_DIR
     "q": "question.wav", "a1": "ans_1_1.wav", "a2": "ans_2_1.wav",
-    "sad": "mood_F_SAD.wav", "surprised": "mood_F_SURPRISE.wav", "angry": "mood_M_ANGER.wav", "story": "mood_M_BOOK.wav",
-    "transcribe": "transcribe.wav", "happy": "mood_F_HAPPY.wav",
+    "transcribe": "transcribe.wav", "happy": "read_happy.wav",
+    "mood_happy": "mood_F_SURPRISE.wav", "mood_story": "mood_M_BOOK.wav",
 }
 
 

@@ -34,10 +34,10 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
 
 /* ---- scene A: the conversation */
 .label { font-size: 17px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
-#qL { left: 110px; top: 360px; width: 520px; }
+#qL { left: 90px; top: 360px; width: 500px; }
 #qMm { margin-top: 22px; font-size: 48px; line-height: 1.45; color: #fff; }
 #qEn { margin-top: 18px; font-size: 30px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
-#aR { left: 1310px; top: 330px; width: 520px; }
+#aR { left: 1330px; top: 330px; width: 500px; }
 .aEn { margin-top: 22px; font-size: 34px; line-height: 1.32; font-weight: 500; letter-spacing: -0.01em; color: #fff; }
 #aCredit { margin-top: 34px; font-size: 21px; line-height: 1.45; color: rgba(255, 255, 255, .7); }
 .w { display: inline-block; }
@@ -54,18 +54,28 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
 .feat p.sub { margin-top: 26px; font-size: 31px; line-height: 1.42; color: var(--muted); max-width: 720px; }
 .chip { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
   color: var(--red); border: 2px solid rgba(180, 35, 42, .35); border-radius: 999px; padding: 8px 18px 8px 16px; }
-#moodBox { left: 170px; top: 590px; width: 760px; height: 300px; color: var(--ink); }
-#moodLine { font-size: 25px; color: var(--muted); }
-#moodLine .mm { color: var(--ink); font-size: 30px; }
-.moodWord { position: absolute; left: 0; top: 70px; font-family: "Inter Display", "Inter"; font-weight: 700; font-size: 150px;
-  letter-spacing: -0.05em; line-height: 1; color: var(--red); white-space: nowrap; }
-.moodWord small { display: inline-block; margin-left: 26px; vertical-align: 26px; font-family: "Inter"; font-size: 20px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-#offBox { left: 170px; top: 600px; width: 760px; color: var(--ink); }
+.eyebrow { font-size: 22px; font-weight: 600; letter-spacing: .16em; color: var(--red); margin-bottom: 20px; }
+#f3 { left: 170px; top: 250px; width: 1580px; color: var(--ink); }
+.col { position: absolute; top: 230px; width: 470px; border-top: 2px solid rgba(22, 18, 15, .12); padding-top: 34px; }
+.col .num { font-size: 22px; font-weight: 600; letter-spacing: .16em; color: var(--red); }
+.col .nm { margin-top: 16px; font-family: "Inter Display", "Inter"; font-size: 68px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.col .ds { margin-top: 18px; font-size: 29px; line-height: 1.42; color: var(--muted); min-height: 124px; }
+.col .chip { margin-top: 26px; }
+.chip.grey { color: var(--muted); border-color: rgba(22, 18, 15, .2); }
+#offBox { left: 170px; top: 640px; width: 760px; color: var(--ink); }
 #offEn { margin-top: 30px; font-size: 36px; line-height: 1.32; font-weight: 500; letter-spacing: -0.01em; min-height: 96px; }
 #offCredit { position: absolute; left: 170px; top: 950px; width: 880px; font-size: 20px; line-height: 1.45; color: #77726C; }
-#plane { display: inline-flex; align-items: center; gap: 10px; margin-left: 14px; font-size: 18px; font-weight: 600; color: var(--muted);
-  background: #fff; border-radius: 999px; padding: 9px 18px 9px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+#plane { display: inline-flex; align-items: center; gap: 10px; margin-right: 14px; font-size: 18px; font-weight: 600; color: var(--muted);
+  background: #fff; border-radius: 999px; padding: 9px 18px 9px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); vertical-align: middle; }
+#offBox .chip { vertical-align: middle; }
+#moodLine { left: 170px; top: 650px; width: 760px; color: var(--ink); }
+#moodLine .mm { display: block; font-size: 40px; line-height: 1.4; }
+#moodLine .en { display: block; margin-top: 10px; font-size: 28px; color: var(--muted); }
+#moodR { left: 1010px; top: 300px; width: 820px; height: 520px; }
+.moodWord { position: absolute; left: 0; top: 0; color: var(--red); white-space: nowrap; visibility: hidden; }
+.moodWord small { display: block; font-size: 21px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.moodWord b { display: block; margin-top: 14px; font-family: "Inter Display", "Inter"; font-weight: 700; font-size: 136px; letter-spacing: -0.05em; line-height: 1; }
+#wave { position: absolute; left: 0; top: 270px; width: 820px; height: 190px; }
 
 /* ---- scene F: how it works */
 #how { left: 0; right: 0; top: 170px; text-align: center; }
@@ -85,6 +95,8 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
 #end img { height: 64px; }
 #eName { margin-top: 46px; font-size: 120px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
 #eSoon { margin-top: 36px; font-size: 42px; color: rgba(255, 255, 255, .9); letter-spacing: -0.01em; }
+#badges { margin-top: 48px; display: flex; justify-content: center; align-items: center; gap: 26px; }
+#badges img { height: 76px; display: block; }
 </style>
 </head>
 <body>
@@ -112,30 +124,46 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
   <div id="tSub">Talk to it in Manipuri. It talks back in Manipuri.</div>
 </div>
 
-<!-- C: moods -->
-<div class="abs feat" id="featC">
-  <h2>Eight moods,<br>two voices.</h2>
-  <p class="sub">Choose how the voice sounds when it reads to you.</p>
-</div>
-<div class="abs" id="moodBox">
-  <div id="moodLine"><span class="mm">ꯑꯩꯒꯤ ꯃꯃꯥꯅ ꯆꯥꯛ ꯊꯣꯡꯂꯤ꯫</span>&nbsp;&nbsp;“My mother is cooking rice.”</div>
-  <div class="moodWord" id="mw0">Sad<small>Female voice</small></div>
-  <div class="moodWord" id="mw1">Surprised<small>Female voice</small></div>
-  <div class="moodWord" id="mw2">Angry<small>Male voice</small></div>
-  <div class="moodWord" id="mw3">Storyteller<small>Male voice</small></div>
+<!-- C: what it does -->
+<div class="abs" id="f3">
+  <h2 class="disp" style="font-size:88px;line-height:1.02;letter-spacing:-0.04em;font-weight:700">Three things it does.</h2>
+  <div class="col" id="col1" style="left:0"><div class="num">01</div><div class="nm">Ask</div>
+    <div class="ds">Ask anything out loud, or type it. You hear the answer in Manipuri.</div><span class="chip grey">Needs internet</span></div>
+  <div class="col" id="col2" style="left:555px"><div class="num">02</div><div class="nm">Transcribe</div>
+    <div class="ds">Speak, and it writes your words down in Meitei Mayek.</div><span class="chip">Works offline</span></div>
+  <div class="col" id="col3" style="left:1110px"><div class="num">03</div><div class="nm">Read Aloud</div>
+    <div class="ds">Type Meitei Mayek, and it reads it out to you.</div><span class="chip">Works offline</span></div>
 </div>
 
-<!-- D: offline -->
-<div class="abs feat" id="featD">
-  <h2>Speech stays<br>on your phone.</h2>
-  <p class="sub">The speech recogniser and the voice run on the phone itself, so Transcribe and Read Aloud work with no internet.</p>
+<!-- D: transcribe, then read aloud -->
+<div class="abs feat" id="featT">
+  <div class="eyebrow">02</div>
+  <h2>Transcribe.</h2>
+  <p class="sub">Speak, and it writes down what you said in Meitei Mayek. No internet needed.</p>
+</div>
+<div class="abs feat" id="featR">
+  <div class="eyebrow">03</div>
+  <h2>Read Aloud.</h2>
+  <p class="sub">Type or paste Meitei Mayek, and it reads it out loud. This works offline too.</p>
 </div>
 <div class="abs" id="offBox">
-  <div><span class="chip" id="chipT">Transcribe</span><span class="chip" id="chipR" style="display:none">Read Aloud · Happy</span><span id="plane">
-    <svg width="20" height="20" viewBox="0 -960 960 960"><path fill="#67625D" d="M354-80v-60l86-60v-208L80-298v-82l360-210v-236q0-17 11.5-28.5T480-866q17 0 28.5 11.5T520-826v236l360 210v82L520-408v208l86 60v60l-126-36-126 36Z"/></svg>Airplane mode</span></div>
+  <div><span id="plane">
+    <svg width="20" height="20" viewBox="0 -960 960 960"><path fill="#67625D" d="M354-80v-60l86-60v-208L80-298v-82l360-210v-236q0-17 11.5-28.5T480-866q17 0 28.5 11.5T520-826v236l360 210v82L520-408v208l86 60v60l-126-36-126 36Z"/></svg>Airplane mode</span><span class="chip" id="chipR" style="display:none">Female voice · Happy</span></div>
   <div id="offEn"></div>
 </div>
 <div class="abs" id="offCredit">Recording: a speaker from IndicVoices (AI4Bharat, CC BY 4.0) whose voice the recogniser never heard in training.</div>
+
+<!-- moods -->
+<div class="abs feat" id="featM">
+  <h2>Eight moods,<br>two voices.</h2>
+  <p class="sub">Choose how the voice sounds. Here are two of them, reading the same line.</p>
+</div>
+<div class="abs" id="moodLine"><span class="mm">ꯑꯩꯒꯤ ꯃꯃꯥꯅ ꯆꯥꯛ ꯊꯣꯡꯂꯤ꯫</span><span class="en">“My mother is cooking rice.”</span></div>
+<div class="abs" id="moodR">
+  <div class="moodWord" id="mw0"><small>Female voice</small><b>Happy</b></div>
+  <div class="moodWord" id="mw1"><small>Male voice</small><b>Storyteller</b></div>
+  <canvas id="wave" width="1640" height="380"></canvas>
+</div>
 
 <!-- E: free key, chats -->
 <div class="abs feat" id="featE1">
@@ -177,12 +205,14 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; 
   <img src="../../brand/meiteilon-logo-on-red.svg" alt="">
   <div class="disp" id="eName">MeiteiLon Assistant</div>
   <div id="eSoon">Coming soon on Google Play and the App Store.</div>
+  <div id="badges"><img src="badges/google-play.png" alt="Google Play"><img src="badges/app-store.svg" alt="App Store"></div>
 </div>
 
 <div class="layer" id="black"></div>
 
 <script src="../engine.js"></script>
 <script src="frames.js"></script>
+<script src="env.js"></script>
 <script src="timeline.js"></script>
 </body>
 </html>

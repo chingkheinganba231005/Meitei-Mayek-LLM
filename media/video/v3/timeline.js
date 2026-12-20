@@ -1,7 +1,7 @@
 // MeiteiLon Assistant trailer: every frame is a pure function of t (seconds).
 (function () {
   const { clamp, lerp, E, prog, window: win, $, css, show, splitWords, revealWords } = K;
-  const DUR = 70;
+  const DUR = 71.5;
   window.DURATION = DUR;
   const F = window.FRAMES;
   const at = n => F.at[n] / 1000;
@@ -22,36 +22,38 @@
   [5.25, 5.5, 5.75, 6.0, 6.25].forEach((t, i) => put(t, 'a3_dots_' + i, i ? 0.08 : 0.28));
   for (let i = 0; i < 16; i++) put(6.4 + i * 0.085, 'a4_word_' + pad(i), 0.06);
   put(7.9, 'a5_speaking', 0.1);
-  put(15.4, 'a6_done', 0.25);
-  const VOICE = { q: 1.05, a1: 7.35, a2: 11.2 };
+  put(14.85, 'a6_done', 0.25);
+  const VOICE = { q: 1.05, a1: 7.35, a2: 11.05 };   // the answer is read in the male voice, Happy mood
 
-  // C. moods
-  put(21.0, 'm1_clear', 0);
-  const MOODS = [['sad', 23.4, 465], ['surprised', 26.1, 513], ['angry', 28.85, 563], ['story', 31.4, 320]];
-  MOODS.forEach(([k, t, y]) => { tap(t - 0.05, 195, y); put(t, `m2_${k}_making`, 0.1); put(t + 0.35, `m3_${k}_on`, 0.12); });
+  // C. what it does: a card, no phone
 
-  // D. transcribe (recording 35.65-39.65), then read aloud
-  put(34.8, 't0_empty', 0.3);
-  tap(35.55, 194, 708);
-  for (let k = 0; k <= 14; k++) put(35.65 + at('t1_rec_' + pad(k)) - at('t1_rec_00'), 't1_rec_' + pad(k), k ? 0 : 0.12);
-  tap(39.75, 194, 708);
-  [39.85, 40.1, 40.35].forEach((t, i) => put(t, 't2_hear_' + i, i ? 0.05 : 0.12));
-  put(40.6, 't3_done', 0.3);
-  put(42.3, 'r0_empty', 0.3);
-  tap(42.85, 195, 240);
-  put(42.95, 'r1_keypad', 0.18);
-  const TYPE0 = 43.3, TYPE_STEP = 0.14;
-  for (let i = 1; i <= 14; i++) put(TYPE0 + (i - 1) * TYPE_STEP, 'r2_type_' + pad(i), 0);
-  tap(45.85, 353, 815);
-  put(45.95, 'r3_typed', 0.2);
-  tap(46.45, 195, 534);
-  put(46.55, 'r4_ready', 0.1);
-  put(46.85, 'r5_speaking', 0.1);
-  put(48.75, 'r6_done', 0.2);
+  // D. transcribe (recording 27.65-31.65), then read aloud, in airplane mode
+  const D = 27.65 - at('t1_rec_00');
+  put(26.3, 't0_empty', 0);
+  tap(27.55, 194, 708);
+  for (let k = 0; k <= 14; k++) put(D + at('t1_rec_' + pad(k)), 't1_rec_' + pad(k), k ? 0 : 0.12);
+  tap(31.75, 194, 708);
+  [31.85, 32.1, 32.35].forEach((t, i) => put(t, 't2_hear_' + i, i ? 0.05 : 0.12));
+  put(32.6, 't3_done', 0.3);
+  put(34.3, 'r0_empty', 0.3);
+  tap(34.85, 195, 240);
+  put(34.95, 'r1_keypad', 0.18);
+  const TYPE0 = 35.3, TYPE_STEP = 0.12, TYPED = 21;
+  for (let i = 1; i <= TYPED; i++) put(TYPE0 + (i - 1) * TYPE_STEP, 'r2_type_' + pad(i), 0);
+  tap(38.25, 353, 815);
+  put(38.35, 'r3_typed', 0.2);
+  tap(38.85, 195, 534);
+  put(38.95, 'r4_ready', 0.1);
+  put(39.25, 'r5_speaking', 0.1);
+  put(41.85, 'r6_done', 0.2);
+  const HAPPY_T = 39.3;                  // the typed line, read in the female voice, Happy mood (2.4 s)
+
+  // moods: no phone. Two samples of the same line
+  const MOODS = [['happy', 45.2, 1.83], ['story', 47.9, 1.89]];
 
   // E. the free key, then chats
-  put(49.9, 'k1_steps', 0.35);
-  put(52.9, 'c0_chats', 0.35);
+  put(50.4, 'k1_steps', 0);
+  put(53.7, 'c0_chats', 0.35);
   states.sort((a, b) => a.t - b.t);
 
   // ---------------------------------------------------------------- images, drawn on one canvas
@@ -93,21 +95,21 @@
   const qWords = splitWords($('#qMm'));
   const a1Words = splitWords($('#a1')), a2Words = splitWords($('#a2'));
   const OFF_T = '“In Manipur, sportspeople are given good encouragement.”';
-  const OFF_R = '“My mother is cooking rice.”';
+  const OFF_R = '“I’m so happy to see you.”';
 
   // ---------------------------------------------------------------- the sound cues (for score.py)
   const tickT = taps.map(x => x[0] + 0.05);
   const keyT = [];
-  for (let i = 1; i <= 14; i++) keyT.push(TYPE0 + (i - 1) * TYPE_STEP - 0.03);
+  for (let i = 1; i <= TYPED; i++) keyT.push(TYPE0 + (i - 1) * TYPE_STEP - 0.03);
   window.CUES = {
     duration: DUR, bpm: 84, key: 'F', mood: 'light', fade_out: 3.5,
-    sections: [[0, 16.2, 'quiet'], [16.2, 21.0, 'lift'], [21.0, 56.0, 'demo'], [56.0, 63.6, 'lift'], [63.6, DUR, 'end']],
-    whoosh: [16.15, 21.0, 34.6, 49.75, 56.0, 63.6],
+    sections: [[0, 16.2, 'quiet'], [16.2, 21.0, 'lift'], [21.0, 57.3, 'demo'], [57.3, 65.2, 'lift'], [65.2, DUR, 'end']],
+    whoosh: [16.15, 21.0, 26.3, 43.4, 50.4, 57.3, 65.2],
     tick: tickT, keys: keyT,
     voice: {
       q: VOICE.q, a1: VOICE.a1, a2: VOICE.a2,
-      sad: 23.8, surprised: 26.5, angry: 29.25, story: 31.8,
-      transcribe: 35.65, happy: 46.9,
+      transcribe: 27.65, happy: HAPPY_T,
+      mood_happy: MOODS[0][1], mood_story: MOODS[1][1],
     },
   };
 
@@ -117,29 +119,64 @@
     show($('#phone'), o);
   }
 
+  // the camera on the phone in scene A: a view puts the phone's point fy (of 906) at screen height Y, at scale s
+  const VIEW = {
+    all: { s: 1.1, fy: 453, Y: 540 },     // the whole phone
+    box: { s: 1.65, fy: 790, Y: 660 },    // close on the text box while you speak
+    chat: { s: 1.65, fy: 215, Y: 520 },   // close on the conversation while the answer comes and is read out
+  };
+  const mix = (a, b, p) => ({ s: lerp(a.s, b.s, p), fy: lerp(a.fy, b.fy, p), Y: lerp(a.Y, b.Y, p) });
+  function cameraA(t) {
+    if (t < 1.0) return VIEW.all;
+    if (t < 5.0) return mix(VIEW.all, VIEW.box, prog(t, 1.0, 1.75, E.inOutCubic));
+    if (t < 14.9) return mix(VIEW.box, VIEW.chat, prog(t, 5.0, 5.9, E.inOutCubic));
+    return mix(VIEW.chat, VIEW.all, prog(t, 14.9, 15.7, E.inOutCubic));
+  }
+
+  // the waveform of a mood sample: newest on the right
+  const wv = $('#wave'), wx = wv.getContext('2d');
+  const BARS = 56, BW = 16, GAP = (1640 - BARS * BW) / (BARS - 1);
+  function drawWave(t) {
+    wx.clearRect(0, 0, 1640, 380);
+    wx.fillStyle = '#B4232A';
+    for (let i = 0; i < BARS; i++) {
+      const tb = t - (BARS - 1 - i) / 30;
+      let v = 0;
+      for (const [k, t0, len] of MOODS) if (tb >= t0 && tb < t0 + len) v = window.ENV[k][Math.floor((tb - t0) * 60)] / 100 || 0;
+      const h = Math.max(BW, v * 360);
+      const x = i * (BW + GAP), y = 190 - h / 2;
+      wx.globalAlpha = 0.35 + 0.65 * Math.min(1, v * 3);
+      wx.beginPath(); wx.roundRect(x, y, BW, h, BW / 2); wx.fill();
+    }
+    wx.globalAlpha = 1;
+  }
+
   window.renderAt = function (t) {
     // backgrounds
-    const paper = Math.min(prog(t, 20.75, 21.35, E.inOutCubic), 1 - prog(t, 55.7, 56.3, E.inOutCubic));
-    const dark = Math.min(prog(t, 55.7, 56.3, E.inOutCubic), 1 - prog(t, 63.3, 63.9, E.inOutCubic));
+    const paper = Math.min(prog(t, 20.75, 21.35, E.inOutCubic), 1 - prog(t, 56.8, 57.4, E.inOutCubic));
+    const dark = Math.min(prog(t, 56.8, 57.4, E.inOutCubic), 1 - prog(t, 64.6, 65.2, E.inOutCubic));
     show($('#bgPaper'), paper);
     show($('#bgDark'), dark);
-    show($('#black'), prog(t, 69.0, 70.0, E.inOutCubic));
+    show($('#black'), prog(t, 70.5, 71.5, E.inOutCubic));
 
     // phone
     if (t < 16.9) {
-      // big enough to read; once the answer starts, the camera moves in on the conversation
-      const enter = prog(t, 0, 0.8, E.outCubic), leave = prog(t, 16.0, 16.75, E.inOutCubic);
-      const zoom = prog(t, 5.0, 6.3, E.inOutCubic), drift = prog(t, 6.3, 15.6, E.inOutCubic);
-      const s = lerp(1.1, 1.46, zoom) * (1 + drift * 0.03);
-      const y = lerp(540, 930, zoom) + (1 - enter) * 70 + leave * 160;
+      const v = cameraA(t);
+      const drift = prog(t, 5.9, 14.9, E.inOutCubic) * (1 - prog(t, 14.9, 15.7, E.inOutCubic));
+      const s = v.s * (1 + drift * 0.025);
+      const enter = prog(t, 0, 0.8, E.outCubic), leave = prog(t, 16.1, 16.8, E.inOutCubic);
+      const y = v.Y - (v.fy - 453) * s + (1 - enter) * 70 + leave * 160;
       phoneAt(960, y, s * (0.96 + enter * 0.04), enter * (1 - leave));
-    } else if (t > 20.9 && t < 56.4) {
-      const enter = prog(t, 21.15, 21.95, E.outCubic), leave = prog(t, 55.5, 56.1, E.inOutCubic);
+    } else if (t > 26.2 && t < 43.6) {
+      const enter = prog(t, 26.3, 27.1, E.outCubic), leave = prog(t, 42.9, 43.5, E.inOutCubic);
+      phoneAt(1340 + (1 - enter) * 160 + leave * 120, 540, 1.1, enter * (1 - leave));
+    } else if (t > 50.3 && t < 57.3) {
+      const enter = prog(t, 50.4, 51.2, E.outCubic), leave = prog(t, 56.6, 57.2, E.inOutCubic);
       phoneAt(1340 + (1 - enter) * 160 + leave * 60, 540, 1.1, enter * (1 - leave));
     } else show($('#phone'), 0);
     if ($('#phone').style.visibility === 'visible') {
       drawScreen(t);
-      setStatus(t > 34.6 && t < 49.75 ? 'plane' : 'normal');
+      setStatus(t > 26.2 && t < 43.6 ? 'plane' : 'normal');
       let tp = null;
       for (const x of taps) if (t >= x[0] && t < x[0] + 0.45) tp = x;
       if (tp) {
@@ -156,9 +193,9 @@
     show($('#qEn'), prog(t, 3.5, 4.1));
     const ao = Math.min(prog(t, 7.1, 7.6), 1 - prog(t, 15.6, 16.1, E.inOutCubic));
     show($('#aR'), ao, { transform: `translateY(${(1 - prog(t, 7.1, 7.8)) * 16}px)` });
-    revealWords(a1Words, prog(t, 7.35, 10.9, E.linear));
-    revealWords(a2Words, prog(t, 11.2, 15.0, E.linear));
-    css($('#a1'), { opacity: t > 11.1 ? 1 - 0.45 * prog(t, 11.1, 11.5) : 1 });
+    revealWords(a1Words, prog(t, 7.35, 10.8, E.linear));
+    revealWords(a2Words, prog(t, 11.05, 14.6, E.linear));
+    css($('#a1'), { opacity: t > 10.95 ? 1 - 0.45 * prog(t, 10.95, 11.35) : 1 });
     show($('#aCredit'), prog(t, 8.2, 8.9));
 
     // B: title
@@ -166,47 +203,60 @@
     show($('#title'), ti * (1 - to), { transform: `translateY(${(1 - ti) * 30 - to * 20}px)` });
     show($('#tSub'), prog(t, 17.4, 18.1));
 
-    // C: moods
-    const cIn = prog(t, 21.5, 22.2, E.outCubic), cOut = prog(t, 34.2, 34.6, E.inOutCubic);
-    show($('#featC'), cIn * (1 - cOut), { transform: `translateY(${(1 - cIn) * 24}px)` });
-    show($('#moodBox'), Math.min(prog(t, 22.8, 23.3), 1 - cOut));
-    MOODS.forEach(([k, t0], i) => {
-      const next = MOODS[i + 1] ? MOODS[i + 1][1] : 34.4;
-      const pin = prog(t, t0 + 0.05, t0 + 0.5, E.outCubic), pout = prog(t, next - 0.1, next + 0.25, E.inOutCubic);
-      show($('#mw' + i), pin * (1 - pout), { transform: `translateY(${(1 - pin) * 40 - pout * 40}px)` });
+    // C: what it does
+    const cOut = prog(t, 25.9, 26.3, E.inOutCubic), cIn = prog(t, 21.4, 22.1, E.outCubic);
+    show($('#f3'), Math.min(cIn, 1 - cOut), { transform: `translateY(${-cOut * 20}px)` });
+    [['#col1', 22.3], ['#col2', 23.1], ['#col3', 23.9]].forEach(([id, t0]) => {
+      const p = prog(t, t0, t0 + 0.7, E.outCubic);
+      show($(id), p * (1 - cOut), { transform: `translateY(${(1 - p) * 30}px)` });   // children set their own visibility
     });
 
-    // D: offline
-    const dIn = prog(t, 34.8, 35.5, E.outCubic), dOut = prog(t, 49.3, 49.7, E.inOutCubic);
-    show($('#featD'), dIn * (1 - dOut), { transform: `translateY(${(1 - dIn) * 24}px)` });
-    show($('#offBox'), Math.min(prog(t, 35.2, 35.7), 1 - dOut));
-    const readAloud = t >= 42.3;
-    $('#chipT').style.display = readAloud ? 'none' : '';
+    // D: transcribe, then read aloud
+    const tIn = prog(t, 26.5, 27.2, E.outCubic), tOut = prog(t, 33.95, 34.3, E.inOutCubic);
+    show($('#featT'), tIn * (1 - tOut), { transform: `translateY(${(1 - tIn) * 24}px)` });
+    const rIn = prog(t, 34.4, 35.1, E.outCubic), rOut = prog(t, 42.9, 43.3, E.inOutCubic);
+    show($('#featR'), rIn * (1 - rOut), { transform: `translateY(${(1 - rIn) * 24}px)` });
+    show($('#offBox'), Math.min(prog(t, 27.0, 27.5), 1 - rOut));
+    const readAloud = t >= 34.2;
     $('#chipR').style.display = readAloud ? '' : 'none';
     const offEn = $('#offEn');
-    if (!readAloud) { offEn.textContent = OFF_T; css(offEn, { opacity: Math.min(prog(t, 40.75, 41.25), 1 - prog(t, 41.9, 42.25)) }); }
-    else { offEn.textContent = OFF_R; css(offEn, { opacity: prog(t, 46.9, 47.4) }); }
-    show($('#offCredit'), Math.min(prog(t, 40.9, 41.4), 1 - prog(t, 41.95, 42.3)));
+    if (!readAloud) { offEn.textContent = OFF_T; css(offEn, { opacity: Math.min(prog(t, 32.75, 33.25), 1 - prog(t, 33.9, 34.2)) }); }
+    else { offEn.textContent = OFF_R; css(offEn, { opacity: prog(t, HAPPY_T, HAPPY_T + 0.5) }); }
+    show($('#offCredit'), Math.min(prog(t, 32.9, 33.4), 1 - prog(t, 33.9, 34.25)));
+
+    // moods
+    const mIn = prog(t, 43.6, 44.3, E.outCubic), mOut = prog(t, 50.0, 50.4, E.inOutCubic);
+    show($('#featM'), mIn * (1 - mOut), { transform: `translateY(${(1 - mIn) * 24}px)` });
+    show($('#moodLine'), Math.min(prog(t, 44.3, 44.8), 1 - mOut));
+    show($('#moodR'), Math.min(prog(t, 44.8, 45.2), 1 - mOut));
+    MOODS.forEach(([k, t0], i) => {
+      const next = MOODS[i + 1] ? MOODS[i + 1][1] : 99;
+      const pin = prog(t, t0 - 0.35, t0 + 0.1, E.outCubic), pout = prog(t, next - 0.5, next - 0.2, E.inOutCubic);
+      show($('#mw' + i), pin * (1 - pout) * (1 - mOut), { transform: `translateY(${(1 - pin) * 40 - pout * 40}px)` });
+    });
+    if (t > 44.7 && t < 50.5) drawWave(t);
 
     // E: key, chats
-    const e1In = prog(t, 49.95, 50.6, E.outCubic), e1Out = prog(t, 52.6, 52.95, E.inOutCubic);
+    const e1In = prog(t, 50.6, 51.25, E.outCubic), e1Out = prog(t, 53.4, 53.75, E.inOutCubic);
     show($('#featE1'), e1In * (1 - e1Out), { transform: `translateY(${(1 - e1In) * 24}px)` });
-    const e2In = prog(t, 53.05, 53.7, E.outCubic), e2Out = prog(t, 55.5, 55.9, E.inOutCubic);
+    const e2In = prog(t, 53.85, 54.5, E.outCubic), e2Out = prog(t, 56.6, 57.0, E.inOutCubic);
     show($('#featE2'), e2In * (1 - e2Out), { transform: `translateY(${(1 - e2In) * 24}px)` });
 
     // F: how it works
-    const fOut = prog(t, 63.1, 63.5, E.inOutCubic);
-    show($('#how'), Math.min(prog(t, 56.4, 57.0), 1 - fOut));
+    const fOut = prog(t, 64.4, 64.8, E.inOutCubic);
+    show($('#how'), Math.min(prog(t, 57.7, 58.3), 1 - fOut));
     show($('#cards'), 1 - fOut);
-    [['#c1', 57.0], ['#ar1', 57.5], ['#c2', 57.7], ['#ar2', 58.2], ['#c3', 58.4]].forEach(([id, t0]) => {
+    [['#c1', 58.3], ['#ar1', 58.8], ['#c2', 59.0], ['#ar2', 59.5], ['#c3', 59.7]].forEach(([id, t0]) => {
       const p = prog(t, t0, t0 + 0.6, E.outCubic);
       show($(id), p * (1 - fOut), { transform: `translateY(${(1 - p) * 26}px)` });
     });
-    show($('#howNote'), Math.min(prog(t, 59.4, 60.0), 1 - fOut));
+    show($('#howNote'), Math.min(prog(t, 60.7, 61.3), 1 - fOut));
 
     // G: end
-    const gi = prog(t, 63.9, 64.6, E.outCubic);
+    const gi = prog(t, 65.2, 65.9, E.outCubic);
     show($('#end'), gi, { transform: `translateY(${(1 - gi) * 30}px)` });
-    show($('#eSoon'), prog(t, 64.9, 65.6));
+    show($('#eSoon'), prog(t, 66.2, 66.9));
+    const bi = prog(t, 66.7, 67.4, E.outCubic);
+    show($('#badges'), bi, { transform: `translateY(${(1 - bi) * 16}px)` });
   };
 })();
