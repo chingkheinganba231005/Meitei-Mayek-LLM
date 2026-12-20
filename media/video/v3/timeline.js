@@ -1,8 +1,12 @@
 // MeiteiLon Assistant trailer: every frame is a pure function of t (seconds).
 (function () {
   const { clamp, lerp, E, prog, window: win, $, css, show, splitWords, revealWords } = K;
-  const DUR = 71.5;
+  // The scenes below are timed on a 71.5 s clock. The title card is then held 1.3 s less: from 19.3 s on,
+  // each frame shows the moment 1.3 s later (the title is still between 19.3 and 20.6 s, so nothing jumps).
+  const CUT_AT = 19.3, CUT = 1.3;
+  const DUR = 71.5 - CUT;
   window.DURATION = DUR;
+  const cut = x => (x > CUT_AT ? +(x - CUT).toFixed(3) : x);
   const F = window.FRAMES;
   const at = n => F.at[n] / 1000;
 
@@ -98,19 +102,19 @@
   const OFF_R = '“I’m so happy to see you.”';
 
   // ---------------------------------------------------------------- the sound cues (for score.py)
-  const tickT = taps.map(x => x[0] + 0.05);
+  const tickT = taps.map(x => cut(x[0] + 0.05));
   const keyT = [];
-  for (let i = 1; i <= TYPED; i++) keyT.push(TYPE0 + (i - 1) * TYPE_STEP - 0.03);
+  for (let i = 1; i <= TYPED; i++) keyT.push(cut(TYPE0 + (i - 1) * TYPE_STEP - 0.03));
   window.CUES = {
     duration: DUR, bpm: 84, key: 'F', mood: 'light', fade_out: 3.5,
-    sections: [[0, 16.2, 'quiet'], [16.2, 21.0, 'lift'], [21.0, 57.3, 'demo'], [57.3, 65.2, 'lift'], [65.2, DUR, 'end']],
-    whoosh: [16.15, 21.0, 26.3, 43.4, 50.4, 57.3, 65.2],
+    sections: [[0, 16.2, 'quiet'], [16.2, 21.0, 'lift'], [21.0, 57.3, 'demo'], [57.3, 65.2, 'lift'], [65.2, 71.5, 'end']].map(([a, b, n]) => [cut(a), cut(b), n]),
+    whoosh: [16.15, 21.0, 26.3, 43.4, 50.4, 57.3, 65.2].map(cut),
     tick: tickT, keys: keyT,
-    voice: {
+    voice: Object.fromEntries(Object.entries({
       q: VOICE.q, a1: VOICE.a1, a2: VOICE.a2,
       transcribe: 27.65, happy: HAPPY_T,
       mood_happy: MOODS[0][1], mood_story: MOODS[1][1],
-    },
+    }).map(([k, v]) => [k, cut(v)])),
   };
 
   // ---------------------------------------------------------------- one frame
@@ -151,7 +155,8 @@
     wx.globalAlpha = 1;
   }
 
-  window.renderAt = function (t) {
+  window.renderAt = function (tv) {
+    const t = tv > CUT_AT ? tv + CUT : tv;
     // backgrounds
     const paper = Math.min(prog(t, 20.75, 21.35, E.inOutCubic), 1 - prog(t, 56.8, 57.4, E.inOutCubic));
     const dark = Math.min(prog(t, 56.8, 57.4, E.inOutCubic), 1 - prog(t, 64.6, 65.2, E.inOutCubic));
