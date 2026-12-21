@@ -117,6 +117,15 @@ def test_split_think():
     assert Q.prompt("ꯅꯍꯥꯛ ꯀꯅꯥꯅꯣ?").endswith("</think>\n\n")
 
 
+def test_english_answers():
+    assert Q.en_lines("The capital of France is Paris. It is big!\nYes") == "The capital of France is Paris.\nIt is big!\nYes"
+    x = {"cat": "general", "gold_en": ["Paris"]}
+    assert Q.score_item(x, "The capital of France is Paris.", Q.en_lines("The capital of France is Paris."))["correct"]
+    rows = [{**x, "answer": "Paris.", "correct": True}, {"cat": "manipur", "answer": "No idea.", "correct": False}]
+    assert Q.summarize_en(rows) == {"knowledge (general+manipur)": 50.0, "general": 100.0, "manipur": 0.0,
+                                    "mean_answer_chars": 7}
+
+
 def test_translation_rows():
     import random
     rng = random.Random(0)

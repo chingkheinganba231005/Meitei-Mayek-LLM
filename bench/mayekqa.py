@@ -21,6 +21,10 @@ Generation copies the web app: no system prompt, thinking off, greedy, repetitio
 it also blocks the misspelt-word tokens of tokenizer/misspelt_tokens.json, as the apps do. With --think, the
 model writes its <think> block first (v4 puts the question and answer in English there) and only the text
 after </think> is scored; an answer that never closes the block counts as no answer.
+
+With --english, the general and Manipur questions are asked in English (q_en) and the English answer is
+scored as it is, with no back-translation: how much the model knows when reading and writing Mayek is
+taken out of the way. Compared with the Mayek score, it shows how many answers are lost in the language.
 """
 from __future__ import annotations
 
@@ -51,6 +55,11 @@ def load_items(path: str = ITEMS) -> list[dict]:
 
 def prompt(q: str, think: bool = False) -> str:
     return render_prompt([{"role": "user", "content": q}], think=think)
+
+
+def en_lines(text: str) -> str:
+    """An English answer one sentence per line, the shape back_translate gives the scorer."""
+    return "\n".join(s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip())
 
 
 def split_think(text: str) -> tuple[str, str]:
@@ -226,6 +235,15 @@ def summarize(rows: list[dict], speller=None) -> dict:
             **misspelt(speller, [x["answer"] for x in rows])}
 
 
+def summarize_en(rows: list[dict]) -> dict:
+    """Accuracy of English answers to the general and Manipur questions."""
+    def acc(cat):
+        r = [x for x in rows if x["cat"] in cat]
+        return round(100 * sum(x["correct"] for x in r) / max(1, len(r)), 1)
+    return {"knowledge (general+manipur)": acc(("general", "manipur")), "general": acc(("general",)),
+            "manipur": acc(("manipur",)), "mean_answer_chars": round(sum(len(x["answer"]) for x in rows) / len(rows))}
+
+
 def misspelt(speller, texts: list[str]) -> dict:
     if speller is None:
         return {}
@@ -249,6 +267,7 @@ def main():
     g.add_argument("--block", nargs="?", const=BLOCK, default=None,
                    help="block the misspelt-word tokens like the apps (default list: tokenizer/misspelt_tokens.json)")
     g.add_argument("--think", action="store_true", help="thinking on: score only the text after </think>")
+    g.add_argument("--english", action="store_true", help="ask the general and Manipur questions in English")
     s = sub.add_parser("score")
     s.add_argument("answers", nargs="+")
     s.add_argument("--out", default=None, help="write the summary (JSON); per-item rows go next to each answers file")
@@ -259,6 +278,8 @@ def main():
 
     if a.cmd == "generate":
         t0 = time.time()
+        if a.english:
+            items = [{**x, "q_mni": x["q_en"]} for x in items if x["cat"] in ("general", "manipur")]
         if a.backend == "hf":
             answers = gen_hf(items, a.model, a.max_new, a.batch, a.adapter, load_block(a.block), a.think)
         else:
@@ -266,7 +287,7 @@ def main():
         name = a.name or a.model or a.url
         with open(a.out, "w", encoding="utf-8") as f:
             for x, ans in zip(items, answers):
-                r = {"model": name, "id": x["id"], "q": x["q_mni"], "answer": ans}
+                r = {"model": name, "id": x["id"], "q": x["q_mni"], "answer": ans, **({"lang": "en"} if a.english else {})}
                 if a.think:
                     r["reasoning"], r["answer"] = split_think(ans)
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -275,22 +296,23 @@ def main():
 
     by_id = {x["id"]: x for x in items}
     runs = [[json.loads(l) for l in open(p, encoding="utf-8")] for p in a.answers]
-    flat = [r["answer"] for run in runs for r in run]
-    backs = back_translate(flat, a.bt_model)
+    flat = [r["answer"] for run in runs for r in run if r.get("lang") != "en"]
+    backs = iter(back_translate(flat, a.bt_model) if flat else [])
     from data_pipeline.spelling import default_speller
     speller = default_speller()   # needs $MM_DATA/parallel/bpcc_train.jsonl; skipped without it
-    report, k = {}, 0
+    report = {}
     for path, run in zip(a.answers, runs):
         rows = []
         for r in run:
             x = by_id[r["id"]]
-            rows.append({**r, "cat": x["cat"], "q_en": x["q_en"], "gold_en": x.get("gold_en"), "back": backs[k],
-                         **score_item(x, r["answer"], backs[k])})
-            k += 1
+            back = en_lines(r["answer"]) if r.get("lang") == "en" else next(backs)
+            rows.append({**r, "cat": x["cat"], "q_en": x["q_en"], "gold_en": x.get("gold_en"), "back": back,
+                         **score_item(x, r["answer"], back)})
         with open(path.replace(".jsonl", ".scored.jsonl"), "w", encoding="utf-8") as f:
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        report[run[0]["model"] if run else path] = summarize(rows, speller)
+        english = bool(run) and run[0].get("lang") == "en"
+        report[run[0]["model"] if run else path] = summarize_en(rows) if english else summarize(rows, speller)
     print(json.dumps(report, indent=1, ensure_ascii=False))
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

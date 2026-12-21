@@ -141,6 +141,38 @@ The goal is an open, natively **Meetei Mayek** (ꯃꯤꯇꯩ ꯃꯌꯦꯛ) reaso
   its name, it answers four correctly. ꯅꯍꯥꯛꯀꯤ ꯃꯤꯡ ꯀꯔꯤꯅꯣ? works; ꯅꯪꯒꯤ ꯃꯤꯡ ꯀꯩ ꯀꯧꯒꯦ? does not.
   [`results/mayekqa_v4_q4.json`](../results/mayekqa_v4_q4.json),
   [`results/app_mt_v4_q4_block.json`](../results/app_mt_v4_q4_block.json).
+* **v4 knows most answers in English. They get lost when it reads and writes Mayek.** MayekQA's 105
+  general and Manipur questions asked in English (`bench/mayekqa.py generate --english`), Q4_K_M,
+  greedy, repeat penalty 1.1, the English answer scored as it is. The Qwen3.5 rows are the official
+  instruct models:
+
+  | | general (87) | Manipur (18) |
+  |---|---:|---:|
+  | Qwen3.5-2B, asked in English | 81.6 | 0.0 |
+  | Qwen3.5-4B, asked in English | 90.8 | 22.2 |
+  | Qwen3.5-9B, asked in English | 89.7 | 38.9 |
+  | v4, asked in English | 95.4 | 5.6 |
+  | v4, asked in Mayek, thinking on: the English answer in its thinking | 52.9 | 0.0 |
+  | v4, asked in Mayek, thinking on: the Mayek answer after it | 31.0 | 11.1 |
+  | v4, asked in Mayek, thinking off (the apps) | 12.6 | 5.6 |
+
+  Size buys knowledge up to 4B: the 4B answers 79 of the 87 general questions, the 2B 71, and the 9B
+  78, though the 9B knows more about Manipur (7 of 18, the 4B 4). The next model is therefore the 4B,
+  with nearly all of the 9B's knowledge at less than half its training cost. Our training did not cost
+  v4 its English knowledge: asked in English, it answers more general questions than Qwen's own 2B
+  instruct model (both come from the same base model). Asked in Mayek with thinking off, the way the apps
+  run it, it answers 11 of the 87. With thinking on, it first writes the question and its answer in
+  English (SFT v4 taught this on 3,661 rows) and then answers in Mayek: 27 of 87. The losses come in two
+  steps. Reading: of the 83 general questions it answers in English, 46 come out right in its English
+  thinking. In 33 of the other 37 it misread one key word of the question: ꯅꯦꯄꯥꯜ (Nepal) became
+  Nigeria, Russia Texas, gold "a chemical element", caterpillar kebab, cows cats. Writing: 21 answers
+  right in English turn wrong in Mayek, nearly all through one word, often a name. Paris becomes ꯄꯥꯔꯛ
+  ("park"); Mercury, lotus and Thomas Edison come back from the Mayek as "Marha", "banana" and "Tokyo
+  Edition". Thinking also loses the assistant's identity: asked who it is, it calls itself an AI helper
+  and not MeiteiLon, probably because none of the identity rows was in thinking form (behaviour 70 →
+  40). These numbers are without the blocked tokens; v4 misspells 0.5 words per 1,000 with thinking on.
+  [`results/mayekqa_en_q4.json`](../results/mayekqa_en_q4.json),
+  [`results/mayekqa_v4_q4_think.json`](../results/mayekqa_v4_q4_think.json).
 
 ## Pipeline
 
