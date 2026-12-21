@@ -18,6 +18,7 @@ const [VW, VH] = (o["--size"] || "1920x1080").split("x").map(Number), SC = Numbe
   page.on("console", m => { if (m.type() === "error") console.log("CONSOLE:", m.text()); });
   await page.goto(pathToFileURL(resolve(page_)).href);
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.READY || null);   // pages that load images first
   await page.waitForTimeout(300);
   for (const t of times) {
     await page.evaluate(t => window.renderAt(t), Number(t));

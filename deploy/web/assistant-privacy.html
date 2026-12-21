@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeiteiLon Assistant: privacy policy</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root { --bg: #FBFAF7; --ink: #141414; --muted: #77726B; --line: #E8E3D9; --red: #B4232A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 700px; margin: 0 auto; padding: 48px 22px 80px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; margin-bottom: 36px; }
+  h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 36px 0 8px; letter-spacing: -.01em; }
+  p, li { color: #3f3b36; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  .date { color: var(--muted); margin: 0 0 28px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; padding: 4px 20px; background: #fff; }
+  a { color: var(--red); }
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="meiteilon-mark.svg" width="28" height="28" alt="">MeiteiLon AI</div>
+  <h1>MeiteiLon Assistant: privacy policy</h1>
+  <p class="date">Last updated 20 December 2026</p>
+
+  <div class="box">
+    <p><strong>In short:</strong> your voice stays on your phone. The words of your questions go straight from
+      your phone to Google Gemini, with your own Gemini key, to get an answer. MeiteiLon AI never sees your
+      questions or your key. There are no accounts, no ads and no analytics. Nothing else is shared unless you
+      choose to report an answer.</p>
+  </div>
+
+  <h2>Who we are</h2>
+  <p>MeiteiLon Assistant is an Android app made by MeiteiLon AI. It lets you ask questions in Manipuri
+    (Meitei Mayek), out loud or by typing, and reads the answers out in a Manipuri voice. This policy explains
+    what the app does with your information.</p>
+
+  <h2>What stays on your phone</h2>
+  <ul>
+    <li><strong>Your voice.</strong> Speech recognition (MeiteiLon STT) and the voice (MeiteiLon TTS) run on your
+      phone. Recordings are turned into text on the phone and are never sent anywhere or saved.</li>
+    <li><strong>Your chats.</strong> Your questions and Gemini’s answers are saved in the app’s own storage on your
+      phone, so you can open them again from Chats (the newest 100 are kept). They are not backed up and are not
+      sent to MeiteiLon AI. You can delete one chat, or all of them, in Chats.</li>
+    <li><strong>Your Gemini key.</strong> It is saved only on your phone, encrypted with a key held in Android’s
+      secure key store, and is never included in backups or copied to a new phone. The app sends it only to
+      Google’s Gemini service, to get your answers. You can remove it at any time in Settings.</li>
+    <li><strong>Your settings</strong> (voice, mood, reading answers aloud, keyboard) and the downloaded speech models are
+      saved in the app’s own storage. They are not backed up. Uninstalling the app deletes them.</li>
+  </ul>
+
+  <h2>What is sent to Google</h2>
+  <p>Answers come from Google Gemini, using a Gemini key that you get from Google yourself, in your own Google
+    account. The app sends your requests straight from your phone to Google’s Gemini service
+    (generativelanguage.googleapis.com) over an encrypted connection. They do not pass through MeiteiLon AI.</p>
+  <ul>
+    <li><strong>Your questions and the conversation so far.</strong> To get an answer, the app sends the text of
+      your question, together with the recent messages of the same conversation (up to the last 16). When you
+      speak, only the text the phone heard is sent, never the recording.</li>
+    <li><strong>Your Gemini key</strong>, so that Google knows the request is yours.</li>
+  </ul>
+  <p>Google processes this information under the
+    <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a> and the
+    <a href="https://policies.google.com/privacy">Google Privacy Policy</a>, which you accept when you create your
+    key. <strong>With a free key, Google may read and keep your questions and its answers, and use them to improve
+    its products</strong>, as its terms explain. If you turn on billing for your key in Google AI Studio, Google’s
+    paid-service terms apply instead. What Google does with your questions is between you and Google: MeiteiLon AI
+    has no access to them.</p>
+  <p>Please don’t include private details such as your name, phone number, address, ID numbers, or anything about
+    your health or money that you want to keep private, in your questions.</p>
+
+  <h2>Downloading the speech models</h2>
+  <p>The first time you use speech, the app downloads the speech models (about 1.4 GB) from
+    <a href="https://huggingface.co/Chingkheinganba">Hugging Face</a>. Like any download, this shares your
+    phone’s IP address with Hugging Face. Nothing about you or your conversation is sent.</p>
+
+  <h2>Reporting an answer</h2>
+  <p>Under each answer there is a <strong>Report</strong> button. Nothing is sent unless you tap
+    <strong>Send</strong>. A report contains the question, the answer, your optional note, the date and the name
+    of the model. Phone numbers and email addresses are removed on your phone before it is sent. Reports are
+    stored in a Google Form that only MeiteiLon AI can read, and are used to find and fix wrong, offensive or
+    harmful answers. Reports carry no name, account or device identifier.</p>
+
+  <h2>What we don’t do</h2>
+  <ul>
+    <li>No accounts or sign-in.</li>
+    <li>No advertising, and no advertising identifiers.</li>
+    <li>No analytics or tracking.</li>
+    <li>We don’t sell or share your information with anyone other than as described above.</li>
+  </ul>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Microphone:</strong> to hear your question, and only while you are recording.</li>
+    <li><strong>Internet:</strong> to get answers from Gemini, send reports you choose to send, and download the
+      speech models.</li>
+    <li><strong>Vibration:</strong> for a light tap when you start and stop recording.</li>
+  </ul>
+
+  <h2>Age</h2>
+  <p>MeiteiLon Assistant is for people aged 18 and over, and is not directed at children. Google also requires
+    people who use Gemini keys to be 18 or older.</p>
+
+  <h2>Security and deleting your information</h2>
+  <p>Everything the app sends travels over encrypted connections (HTTPS); the app does not allow unencrypted
+    connections. To delete your chats, use Chats; to delete your key, remove it in Settings; to delete everything on
+    your phone, uninstall the app.
+    You can also delete the key itself in Google AI Studio at any time, which stops it working everywhere. Because reports carry no name or account, we can’t tell which reports are yours; if you
+    want one removed, tell us what it said and we will delete it.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we will update this page and the date at the top.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: open an issue at
+    <a href="https://github.com/chingkheinganba231005/Meitei-Mayek-LLM/issues">github.com/chingkheinganba231005/Meitei-Mayek-LLM</a>.</p>
+
+  <footer>MeiteiLon AI</footer>
+</main>
+</body>
+</html>
