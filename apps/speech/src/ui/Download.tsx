@@ -10,7 +10,7 @@ export type Progress = { loaded: number; total: number } | null;
 export function Download({ progress, error, onStart, why }: { progress: Progress; error: string; onStart: () => void; why: string }) {
   const size = gigabytes(packBytes());
   return (
-    <Section header="Speech" footer={
+    <Section header="Speech model" footer={
       <View style={{ marginHorizontal: 34, marginTop: 7, gap: 6 }}>
         {!!error && <Text style={{ fontFamily: F.regular, fontSize: 13, lineHeight: 18, color: C.tint }}>{error}</Text>}
         <Text style={{ fontFamily: F.regular, fontSize: 13, lineHeight: 18, color: C.secondary }}>
@@ -20,14 +20,14 @@ export function Download({ progress, error, onStart, why }: { progress: Progress
     }>
       {progress ? (
         <View style={{ paddingHorizontal: 16, paddingVertical: 13, gap: 9 }}>
-          <Text style={{ fontFamily: F.regular, fontSize: 16.5, color: C.label }}>Downloading Speech…</Text>
+          <Text style={{ fontFamily: F.regular, fontSize: 16.5, color: C.label }}>Downloading Speech Model…</Text>
           <Bar value={progress.loaded / Math.max(1, progress.total)} />
           <Text style={{ fontFamily: F.regular, fontSize: 13.5, color: C.tertiary }}>
             {gigabytes(progress.loaded)} of {gigabytes(progress.total)} · keep the app open
           </Text>
         </View>
       ) : (
-        <Row icon="download" title="Download Speech" sub={`${why} · ${size}, once`} onPress={onStart} chevron />
+        <Row icon="download" title="Download Speech Model" sub={`${why} · ${size}, once`} onPress={onStart} chevron />
       )}
     </Section>
   );

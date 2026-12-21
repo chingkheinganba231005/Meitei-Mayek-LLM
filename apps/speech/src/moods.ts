@@ -17,7 +17,8 @@ export const FEELINGS: { id: Mood; name: string }[] = [
   { id: 'FEAR', name: 'Scared' },
 ];
 
-export const DEFAULT_MOOD: Mood = 'NEWS';
+// Each voice keeps its own mood. They start as Happy for the female voice and Storyteller for the male one.
+export const DEFAULT_MOODS: Record<'F' | 'M', Mood> = { F: 'HAPPY', M: 'BOOK' };
 export const isMood = (v: unknown): v is Mood => [...STYLES, ...FEELINGS].some(m => m.id === v);
 export const moodName = (m: Mood) => [...STYLES, ...FEELINGS].find(x => x.id === m)?.name ?? 'Clear';
 

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cancelled } from '../mouth';
 import { mouth, play, stopPlaying } from '../native';
 import { moodName } from '../moods';
-import { setPrefs, usePrefs } from '../prefs';
+import { moodOf, setPrefs, usePrefs } from '../prefs';
 import { sentences, speechPieces } from '../text';
 import { Download, type Progress } from '../ui/Download';
 import { Icon } from '../ui/icons';
@@ -53,7 +53,7 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
     try {
       const plays: Promise<void>[] = [];
       for (const piece of sentences(t).flatMap(x => speechPieces(x))) {
-        const wav = await mouth.speak(piece, prefs.voice, prefs.mood);  // the next piece is made while this one plays
+        const wav = await mouth.speak(piece, prefs.voice, moodOf(prefs));  // the next piece is made while this one plays
         if (mine !== run.current) return;
         setPhase('speaking');
         plays.push(play(wav));
@@ -96,7 +96,7 @@ export function ReadAloud({ active, haveSpeech, progress, dlError, onDownload, o
               <View style={{ padding: 12 }}>
                 <Segmented options={[['F', 'Female'], ['M', 'Male']]} value={prefs.voice} onChange={v => setPrefs({ voice: v })} />
               </View>
-              <Row title="Mood" value={moodName(prefs.mood)} onPress={() => { stop(); typing.close(); setMoods(true); }} chevron />
+              <Row title="Mood" value={moodName(moodOf(prefs))} onPress={() => { stop(); typing.close(); setMoods(true); }} chevron />
             </Section>
             <View style={{ paddingHorizontal: 16 }}>
               <Button title={phase === 'working' ? 'Getting Ready…' : busy ? 'Stop' : 'Read Aloud'} icon={busy ? 'stop' : 'speaker'}

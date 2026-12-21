@@ -22,7 +22,7 @@ export function Settings({ open, onClose, haveSpeech, downloading, onDownload, o
   const size = gigabytes(packBytes());
 
   function askRemoveSpeech() {
-    Alert.alert('Remove speech from this phone?', `This frees ${size}. ${APP_NAME} won’t work until you download it again.`, [
+    Alert.alert('Remove the speech model from this phone?', `This frees ${size}. ${APP_NAME} won’t work until you download it again.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: onRemove },
     ]);
@@ -33,10 +33,10 @@ export function Settings({ open, onClose, haveSpeech, downloading, onDownload, o
       <NavBar right={<NavText title="Done" bold onPress={onClose} />} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <LargeTitle title="Settings" />
-        <Section header="Speech on this phone" footer={ABOUT}>
+        <Section header="Speech model on this phone" footer={ABOUT}>
           {haveSpeech
-            ? <Row title="Remove Speech" sub={size} danger onPress={askRemoveSpeech} />
-            : <Row icon="download" title={downloading ? 'Downloading…' : 'Download Speech'} sub={size}
+            ? <Row title="Remove Speech Model" sub={size} danger onPress={askRemoveSpeech} />
+            : <Row icon="download" title={downloading ? 'Downloading…' : 'Download Speech Model'} sub={size}
                 onPress={downloading ? undefined : onDownload} chevron={!downloading} />}
         </Section>
 
