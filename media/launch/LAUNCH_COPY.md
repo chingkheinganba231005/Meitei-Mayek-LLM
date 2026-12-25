@@ -23,7 +23,7 @@ script and it answers in the script. It also translates between English and Mani
 school math problems step by step, and runs on your own computer with no internet.
 
 Most language models have seen very little Meitei Mayek, and their vocabularies have no tokens for it,
-so every letter gets broken into raw bytes. We started from Qwen3.5-2B, added 16,384 Meitei Mayek
+so every letter gets broken into raw bytes. We started from Qwen3.5-2B, added 16,000 Meitei Mayek
 tokens (a word goes from about 17 pieces to under 2), trained it on a large Meitei Mayek corpus, and
 then taught it to follow instructions in Manipuri.
 

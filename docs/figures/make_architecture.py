@@ -77,7 +77,7 @@ bw, bh = 1.42, 1.15
 for i in range(51):
     r, c = divmod(i, 17)
     rect(L + c * 1.72, 37.3 - r * 1.6, bw, bh, GREY, hatch=HATCH, lw=0.35)
-T(L, 32.0, "+ 16,384 Meitei Mayek merges: 4 tokens", fs=6.8, va="center")
+T(L, 32.0, "+ 16,000 Meitei Mayek merges: 4 tokens", fs=6.8, va="center")
 x = L
 for piece, w in (("ꯑꯩ", 3.4), ("ꯃꯅꯤꯄꯨꯔꯗꯒꯤ", 10.6), ("ꯂꯥꯛꯂꯤ", 6.4), ("꯫", 2.0)):
     box(x, 28.0, w, 2.5, fc="#FCE6D4", ec=NEW, lw=0.8, r=0.3)
@@ -97,7 +97,7 @@ for k in range(1, 3):
     line([ex, ex + ew], [yy, yy], lw=0.25, color="#8a4a1a", z=3)
 T(ex + ew / 2, ey + eh + 0.9, r"$d = 2048$", fs=6.3, ha="center", va="center")
 T(ex + ew + 1.0, (split + ey + eh) / 2, "248,320 rows\n(Qwen3.5, unchanged)", fs=6.4, va="center", linespacing=1.3)
-T(ex + ew + 1.0, (ey + split) / 2, "16,384 new rows", fs=6.4, va="center", color="#B4561A")
+T(ex + ew + 1.0, (ey + split) / 2, "16,000 new rows", fs=6.4, va="center", color="#B4561A")
 T(L, 8.4, "Each new row starts as the mean of its byte pieces:", fs=6.6, va="center")
 T(L, 5.2, r"$\mathbf{e}_t = \frac{1}{k}\sum_{j=1}^{k} \mathbf{e}_{b_j}, \qquad t = b_1 b_2 \cdots b_k$", fs=8.5,
   va="center")

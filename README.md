@@ -20,7 +20,7 @@ through it step by step. It runs on your own computer, with no internet connecti
 
 <p align="center"><img src="docs/figures/architecture.png" alt="MeiteiLon-2B: vocabulary extension, the hybrid decoder and the three training stages" width="100%"></p>
 
-<sub>**Figure 1.** (a) 16,384 Meitei Mayek tokens are added to Qwen3.5's vocabulary; a sentence that took 51
+<sub>**Figure 1.** (a) 16,000 Meitei Mayek tokens are added to Qwen3.5's vocabulary; a sentence that took 51
 byte-level tokens takes 4, and each new embedding row starts as the mean of the byte pieces it replaces.
 (b) The decoder: 24 layers in six repeats of three Gated DeltaNet (linear attention) layers and one gated
 full-attention layer, with input and output embeddings shared. (c) Training: the new rows alone, then all
@@ -39,7 +39,7 @@ and instruction tuning in Manipuri.
 - **The strongest open Meitei Mayek LLM we tested.** It predicts held-out Meitei Mayek text better
   than any other Manipuri LLM we could run, and understands it far better when sorting text by
   topic ([results](#results)).
-- **A vocabulary made for the script.** 16,384 Meitei Mayek tokens bring a word from 17.4 pieces
+- **A vocabulary made for the script.** 16,000 Meitei Mayek tokens bring a word from 17.4 pieces
   down to 1.7. Ten times less to read and write, and English, code and other languages tokenize
   exactly as before.
 - **409 million characters of Meitei Mayek.** Text written in Meitei Mayek, plus 395 million
@@ -168,9 +168,9 @@ the length of the text, and one uses ordinary full attention with grouped querie
 key-value heads). There are 24 layers with a hidden size of 2,048, 1.9 B parameters in all.
 
 The change is in the vocabulary. Qwen3.5 has no Meitei Mayek tokens, so it reads the script one
-UTF-8 byte at a time. MeiteiLon appends 16,384 Meitei Mayek tokens to the 248,320 it already has,
+UTF-8 byte at a time. MeiteiLon appends 16,000 Meitei Mayek tokens to the 248,320 it already has,
 giving a 264,320-token vocabulary, and the embedding matrix, shared by input and output, grows by
-the same 16,384 rows. English, code and every other language tokenize exactly as before.
+the same 16,000 rows. English, code and every other language tokenize exactly as before.
 
 ## How it was built
 
@@ -178,7 +178,7 @@ the same 16,384 rows. English, code and every other language tokenize exactly as
    converted to Meitei Mayek by a syllable-aware transliterator (rules, a lexicon from professional
    translations, character language-model reranking); professional English ↔ Manipuri
    translations. Nothing in it overlaps the test sets.
-2. **Vocabulary.** 16,384 Meitei Mayek tokens learned on that corpus and appended to Qwen3.5's
+2. **Vocabulary.** 16,000 Meitei Mayek tokens learned on that corpus and appended to Qwen3.5's
    vocabulary. Each new token starts as the average of the byte pieces it replaces.
 3. **Embedding alignment.** Only the new rows are trained, so the network learns to read and write
    them without disturbing what it already knows.
